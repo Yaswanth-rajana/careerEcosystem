@@ -328,7 +328,7 @@ async function runMasterSafetySuite() {
 
     (process.env as any).NODE_ENV = 'test';
     process.env.TEST_DATABASE_URL = 'mongodb://localhost:27017/safe_test_db';
-    process.env.DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    process.env.DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
 
     const resolved = validateDatabaseTarget();
     assert.strictEqual(resolved, 'mongodb://localhost:27017/safe_test_db', 'TEST_DATABASE_URL must take precedence over production DATABASE_URL');
@@ -345,7 +345,7 @@ async function runMasterSafetySuite() {
     const prevTestUrl = process.env.TEST_DATABASE_URL;
 
     (process.env as any).NODE_ENV = 'test';
-    process.env.TEST_DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true';
+    process.env.TEST_DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true';
 
     assert.throws(
       () => validateDatabaseTarget(),
@@ -401,7 +401,7 @@ async function runMasterSafetySuite() {
     (process.env as any).NODE_ENV = 'test';
     delete process.env.TEST_DATABASE_URL;
     (process.env as any).ALLOW_PROD_TEST = 'true'; // Attempt bypass
-    process.env.DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    process.env.DATABASE_URL = 'mongodb+srv://admin:secret@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
 
     assert.throws(
       () => validateDatabaseTarget(),

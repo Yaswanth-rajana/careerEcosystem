@@ -96,7 +96,7 @@ async function runTests() {
     });
 
     await it('2.3 Blocks schema sync when target host is a remote MongoDB Atlas cluster (*.mongodb.net)', () => {
-      const targetUrl = 'mongodb+srv://admin:secretPass@cluster0.52cflca.mongodb.net/dev_isolated?retryWrites=true';
+      const targetUrl = 'mongodb+srv://admin:secretPass@cluster0.example.mongodb.net/dev_isolated?retryWrites=true';
       const result = validateSchemaSync(targetUrl, { NODE_ENV: 'test' });
 
       assert.strictEqual(result.allowed, false);
@@ -132,7 +132,7 @@ async function runTests() {
     });
 
     await it('2.7 Blocks schema sync when target is supplied via CLI argument --url', () => {
-      const cliArgs = ['node', 'guard-schema-sync.js', '--url=mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem'];
+      const cliArgs = ['node', 'guard-schema-sync.js', '--url=mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem'];
       const result = validateSchemaSync(undefined, { NODE_ENV: 'test' }, cliArgs);
 
       assert.strictEqual(result.allowed, false);
@@ -142,14 +142,14 @@ async function runTests() {
 
     await it('2.8 Blocks schema sync when target is supplied via PRISMA_DATABASE_URL or MONGODB_URI', () => {
       const resultPrisma = validateSchemaSync(undefined, {
-        PRISMA_DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+        PRISMA_DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem',
         NODE_ENV: 'test',
       });
       assert.strictEqual(resultPrisma.allowed, false);
       assert.strictEqual(resultPrisma.evaluation.effectiveUrlSource, 'env_PRISMA_DATABASE_URL');
 
       const resultMongo = validateSchemaSync(undefined, {
-        MONGODB_URI: 'mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+        MONGODB_URI: 'mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem',
         NODE_ENV: 'test',
       });
       assert.strictEqual(resultMongo.allowed, false);
@@ -157,7 +157,7 @@ async function runTests() {
     });
 
     await it('2.9 Captures all simultaneous triggers when target is live Atlas production with NODE_ENV=production', () => {
-      const targetUrl = 'mongodb+srv://app_user:pwd123@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true';
+      const targetUrl = 'mongodb+srv://app_user:pwd123@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true';
       const result = validateSchemaSync(targetUrl, { NODE_ENV: 'production' });
 
       assert.strictEqual(result.allowed, false);
@@ -203,7 +203,7 @@ async function runTests() {
     console.log('\n--- Section 4: Clear Failure Messages & Credential Redaction ---');
 
     await it('4.1 Failure message names the exact protected index and schema divergence', () => {
-      const targetUrl = 'mongodb+srv://admin:superSecret@cluster0.52cflca.mongodb.net/careerEcoSystem';
+      const targetUrl = 'mongodb+srv://admin:superSecret@cluster0.example.mongodb.net/careerEcoSystem';
       const result = validateSchemaSync(targetUrl, { NODE_ENV: 'production' });
 
       assert.ok(result.message.includes('uniq_job_source_externalId_string'), 'Must name protected index');
@@ -213,7 +213,7 @@ async function runTests() {
     });
 
     await it('4.2 Connection string credentials are completely redacted in output', () => {
-      const targetUrl = 'mongodb+srv://secretUser:ultraSecretPassword123@cluster0.52cflca.mongodb.net/careerEcoSystem';
+      const targetUrl = 'mongodb+srv://secretUser:ultraSecretPassword123@cluster0.example.mongodb.net/careerEcoSystem';
       const result = validateSchemaSync(targetUrl, { NODE_ENV: 'production' });
 
       assert.ok(!result.message.includes('ultraSecretPassword123'), 'Must never leak password in message');
@@ -290,7 +290,7 @@ async function runTests() {
         execSync(`node "${cliScriptPath}"`, {
           env: {
             ...process.env,
-            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem',
             NODE_ENV: 'production',
           },
           stdio: 'pipe',
@@ -330,7 +330,7 @@ async function runTests() {
         execSync(`node "${cliScriptPath}" --cli-wrapper prisma db push`, {
           env: {
             ...process.env,
-            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem',
             NODE_ENV: 'production',
           },
           stdio: 'pipe',
@@ -350,7 +350,7 @@ async function runTests() {
         output = execSync(`node "${cliScriptPath}" --cli-wrapper ./node_modules/.bin/prisma --version`, {
           env: {
             ...process.env,
-            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+            DATABASE_URL: 'mongodb+srv://admin:pass@cluster0.example.mongodb.net/careerEcoSystem',
             NODE_ENV: 'production',
           },
           stdio: 'pipe',

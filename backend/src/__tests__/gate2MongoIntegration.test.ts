@@ -149,7 +149,7 @@ async function runSuite() {
 
     await it('1.5 Rejects MongoDB Atlas (mongodb+srv://) connection strings', () => {
       (process.env as any).NODE_ENV = 'test';
-      const atlasUrl = 'mongodb+srv://cluster0.52cflca.mongodb.net/test_isolated';
+      const atlasUrl = 'mongodb+srv://cluster0.example.mongodb.net/test_isolated';
 
       assert.throws(
         () => validateLoopbackDatabaseTarget(atlasUrl),

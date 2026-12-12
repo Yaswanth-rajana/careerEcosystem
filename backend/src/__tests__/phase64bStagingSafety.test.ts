@@ -31,7 +31,7 @@ function main() {
     // 1. Staging URI accepted only for contunity_staging (even with NODE_ENV=production)
     (process.env as any).NODE_ENV = 'production';
     process.env.DEPLOYMENT_ENV = 'staging';
-    process.env.DATABASE_URL = 'mongodb+srv://contunity_staging_app:pass@cluster0.mongodb.net/contunity_staging?retryWrites=true';
+    process.env.DATABASE_URL = 'mongodb+srv://staging_app_example:pass@cluster0.mongodb.net/contunity_staging?retryWrites=true';
     const validStaging = validateDatabaseTarget();
     check(validStaging.includes('/contunity_staging'), 'Staging URI accepted for contunity_staging');
 

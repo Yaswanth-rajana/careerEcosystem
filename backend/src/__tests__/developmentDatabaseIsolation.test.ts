@@ -44,7 +44,7 @@ async function runAllTests() {
   // 1. Atlas is rejected in development
   await testCase('1. rejects remote MongoDB Atlas in development mode', () => {
     process.env.NODE_ENV = 'development';
-    process.env.DATABASE_URL = 'mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/pathway_jobs_dev?replicaSet=rs_dev';
+    process.env.DATABASE_URL = 'mongodb+srv://user:pass@cluster0.example.mongodb.net/pathway_jobs_dev?replicaSet=rs_dev';
 
     assert.throws(
       () => validateDatabaseTarget(),
@@ -55,7 +55,7 @@ async function runAllTests() {
     );
 
     // Also rejects direct mongodb:// protocol pointing to mongodb.net domain
-    process.env.DATABASE_URL = 'mongodb://cluster0.52cflca.mongodb.net:27017/pathway_jobs_dev?replicaSet=rs_dev';
+    process.env.DATABASE_URL = 'mongodb://cluster0.example.mongodb.net:27017/pathway_jobs_dev?replicaSet=rs_dev';
     assert.throws(
       () => validateDatabaseTarget(),
       (err: any) => {
@@ -201,7 +201,7 @@ async function runAllTests() {
   await testCase('8. preserves TEST_DATABASE_URL priority and protection during automated tests', () => {
     process.env.NODE_ENV = 'test';
     process.env.TEST_DATABASE_URL = 'mongodb://localhost:27017/test_isolated';
-    process.env.DATABASE_URL = 'mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/careerEcoSystem';
+    process.env.DATABASE_URL = 'mongodb+srv://user:pass@cluster0.example.mongodb.net/careerEcoSystem';
 
     // TEST_DATABASE_URL strictly takes precedence over DATABASE_URL
     const resolved = validateDatabaseTarget();
@@ -225,7 +225,7 @@ async function runAllTests() {
   // 9. Production environment behavior is preserved
   await testCase('9. preserves intended production database behavior in production mode', () => {
     process.env.NODE_ENV = 'production';
-    const prodAtlasUrl = 'mongodb+srv://produser:prodpass@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    const prodAtlasUrl = 'mongodb+srv://produser:prodpass@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
     process.env.DATABASE_URL = prodAtlasUrl;
 
     const resolved = validateDatabaseTarget();
@@ -258,7 +258,7 @@ async function runAllTests() {
 
       fs.writeFileSync(
         rootEnvPath,
-        'DATABASE_URL="mongodb+srv://prod_user:prod_pass@cluster0.52cflca.mongodb.net/careerEcoSystem"\n'
+        'DATABASE_URL="mongodb+srv://prod_user:prod_pass@cluster0.example.mongodb.net/careerEcoSystem"\n'
       );
       fs.writeFileSync(
         rootEnvLocalPath,
@@ -301,7 +301,7 @@ async function runAllTests() {
 
     // R2 schema push blocking against production database
     const prodEvaluation = guard.evaluateTarget(
-      'mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/careerEcoSystem',
+      'mongodb+srv://user:pass@cluster0.example.mongodb.net/careerEcoSystem',
       {},
       [],
       false
@@ -329,13 +329,13 @@ async function runAllTests() {
       );
       fs.writeFileSync(
         path.join(tempDir, '.env'),
-        'DATABASE_URL="mongodb+srv://prod_user:prod_pass@cluster0.52cflca.mongodb.net/careerEcoSystem"\n'
+        'DATABASE_URL="mongodb+srv://prod_user:prod_pass@cluster0.example.mongodb.net/careerEcoSystem"\n'
       );
 
       loadEnvironmentVariables(tempDir);
       assert.strictEqual(
         process.env.DATABASE_URL,
-        'mongodb+srv://prod_user:prod_pass@cluster0.52cflca.mongodb.net/careerEcoSystem'
+        'mongodb+srv://prod_user:prod_pass@cluster0.example.mongodb.net/careerEcoSystem'
       );
 
       // Must fail closed with development isolation error
@@ -375,7 +375,7 @@ async function runAllTests() {
       delete process.env.APP_ENV;
 
       // Remote Atlas URL
-      process.env.DATABASE_URL = 'mongodb+srv://cluster0.52cflca.mongodb.net/pathway_jobs_dev?replicaSet=rs_dev';
+      process.env.DATABASE_URL = 'mongodb+srv://cluster0.example.mongodb.net/pathway_jobs_dev?replicaSet=rs_dev';
       assert.throws(
         () => validateDatabaseTarget(),
         (err: any) => {
@@ -406,7 +406,7 @@ async function runAllTests() {
   // 15. Explicit production configuration preserved
   await testCase('15. explicit production configuration operates without development restrictions', () => {
     process.env.NODE_ENV = 'production';
-    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
     process.env.DATABASE_URL = prodUrl;
 
     const validated = validateDatabaseTarget();
@@ -446,7 +446,7 @@ async function runAllTests() {
       );
       fs.writeFileSync(
         path.join(tempDir, '.env'),
-        'APP_ENV=production\nDATABASE_URL="mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/careerEcoSystem"\n'
+        'APP_ENV=production\nDATABASE_URL="mongodb+srv://user:pass@cluster0.example.mongodb.net/careerEcoSystem"\n'
       );
 
       loadEnvironmentVariables(tempDir);
@@ -455,7 +455,7 @@ async function runAllTests() {
       assert.strictEqual(process.env.APP_ENV, undefined, 'APP_ENV from file must be ignored');
       assert.strictEqual(
         process.env.DATABASE_URL,
-        'mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/careerEcoSystem'
+        'mongodb+srv://user:pass@cluster0.example.mongodb.net/careerEcoSystem'
       );
 
       // Must fail closed: cannot connect to Atlas
@@ -485,7 +485,7 @@ async function runAllTests() {
       );
       fs.writeFileSync(
         path.join(tempDir, '.env.local'),
-        'APP_ENV=production\nDATABASE_URL="mongodb+srv://user:pass@cluster0.52cflca.mongodb.net/careerEcoSystem"\n'
+        'APP_ENV=production\nDATABASE_URL="mongodb+srv://user:pass@cluster0.example.mongodb.net/careerEcoSystem"\n'
       );
 
       loadEnvironmentVariables(tempDir);
@@ -510,7 +510,7 @@ async function runAllTests() {
   await testCase('18. shell explicitly sets APP_ENV=production -> accepted', () => {
     delete process.env.NODE_ENV;
     process.env.APP_ENV = 'production';
-    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
     process.env.DATABASE_URL = prodUrl;
 
     const resolved = validateDatabaseTarget();
@@ -521,7 +521,7 @@ async function runAllTests() {
   await testCase('19. shell explicitly sets NODE_ENV=production -> accepted', () => {
     process.env.NODE_ENV = 'production';
     delete process.env.APP_ENV;
-    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
     process.env.DATABASE_URL = prodUrl;
 
     const resolved = validateDatabaseTarget();
@@ -530,7 +530,7 @@ async function runAllTests() {
 
   // 20. REQUIRE_ISOLATED_DEV_DB=true with either production flag
   await testCase('20. REQUIRE_ISOLATED_DEV_DB=true with either production flag -> rejected', () => {
-    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.52cflca.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
+    const prodUrl = 'mongodb+srv://app_user:prod_pw@cluster0.example.mongodb.net/careerEcoSystem?retryWrites=true&w=majority';
 
     // With NODE_ENV=production
     process.env.NODE_ENV = 'production';
