@@ -201,8 +201,8 @@ function evaluateTarget(url, env = process.env, args = process.argv, loadFiles =
     reasons.push(`Environment is explicitly configured for production (${prodEnv.variable}="${prodEnv.value}").`);
   }
 
-  if (dbName && dbName.toLowerCase() === 'careerecosystem') {
-    reasons.push(`Target database name "${dbName}" matches the protected production database "careerEcoSystem".`);
+  if (dbName && (dbName.toLowerCase() === 'careerecosystem' || dbName.toLowerCase() === 'contunity_production')) {
+    reasons.push(`Target database name "${dbName}" matches a protected production database.`);
   }
 
   if (sanitizedHost && /mongodb\.net/i.test(sanitizedHost)) {

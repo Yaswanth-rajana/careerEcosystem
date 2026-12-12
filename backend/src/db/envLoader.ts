@@ -103,7 +103,12 @@ export function loadEnvironmentVariables(repoRoot: string = findRepositoryRoot()
 // Execute environment loader immediately upon module evaluation,
 // strictly BEFORE @prisma/client is loaded by consumer modules.
 const isStagingEnv = process.env.DEPLOYMENT_ENV?.trim().toLowerCase() === 'staging';
+const isProductionEnv = process.env.DEPLOYMENT_ENV?.trim().toLowerCase() === 'production';
 const isTestEnv = process.env.NODE_ENV === 'test' || process.env.APP_ENV === 'test';
-if (!isStagingEnv && !process.env.DATABASE_URL && (!isTestEnv || !process.env.TEST_DATABASE_URL)) {
+if (
+  !isStagingEnv &&
+  (!process.env.DATABASE_URL || (isProductionEnv && !process.env.PROD_URL)) &&
+  (!isTestEnv || !process.env.TEST_DATABASE_URL)
+) {
   loadEnvironmentVariables();
 }

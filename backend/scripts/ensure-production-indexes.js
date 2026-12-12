@@ -178,6 +178,7 @@ async function main() {
   const confirmed = args.has('--confirm-target');
   const stagingFlag = args.has('--staging');
   const bootstrapStaging = args.has('--bootstrap-staging');
+  const bootstrapProduction = args.has('--bootstrap-production');
   const dryRun = !apply;
 
   if (apply && !confirmed) {
@@ -185,21 +186,39 @@ async function main() {
     process.exit(1);
   }
 
-  const uri = process.env.DATABASE_URL || process.env.MONGODB_URI;
+  const deploymentEnv = (process.env.DEPLOYMENT_ENV || '').trim().toLowerCase();
+  const isStagingMode = deploymentEnv === 'staging' || stagingFlag || bootstrapStaging;
+  const isProductionMode = !isStagingMode && (deploymentEnv === 'production' || bootstrapProduction);
+
+  const uri = isProductionMode
+    ? process.env.PROD_URL
+    : process.env.DATABASE_URL || process.env.MONGODB_URI;
+
   if (!uri) {
-    console.error('DATABASE_URL or MONGODB_URI must be set.');
+    console.error(
+      isProductionMode
+        ? 'PROD_URL must be set when DEPLOYMENT_ENV=production or --bootstrap-production is used (cannot fall back to DATABASE_URL).'
+        : 'DATABASE_URL or MONGODB_URI must be set.'
+    );
     process.exit(1);
   }
 
   const dbNameMatch = uri.match(/\/([^/?]+)(?:\?|$)/);
   const dbName = dbNameMatch ? decodeURIComponent(dbNameMatch[1]).trim() : '';
-  const deploymentEnv = (process.env.DEPLOYMENT_ENV || '').trim().toLowerCase();
-  const isStagingMode = deploymentEnv === 'staging' || stagingFlag || bootstrapStaging;
 
   if (isStagingMode) {
     if (!dbName || dbName !== 'contunity_staging') {
       console.error(
         `[ensure-production-indexes] CRITICAL SAFETY VIOLATION: Staging mode requires database "contunity_staging" (received "${dbName || 'missing'}"). Refusing to touch "${dbName || 'unknown'}".`
+      );
+      process.exit(1);
+    }
+  }
+
+  if (isProductionMode) {
+    if (!dbName || dbName !== 'contunity_production') {
+      console.error(
+        `[ensure-production-indexes] CRITICAL SAFETY VIOLATION: Production mode requires database "contunity_production" (received "${dbName || 'missing'}"). Refusing to touch "${dbName || 'unknown'}".`
       );
       process.exit(1);
     }
@@ -223,7 +242,10 @@ async function main() {
     }
 
     // 2. Inspect existing indexes per collection & plan idempotent additions
-    const targetSpecs = bootstrapStaging ? [...STAGING_BOOTSTRAP_INDEXES, ...DESIRED_INDEXES] : DESIRED_INDEXES;
+    const targetSpecs =
+      bootstrapStaging || bootstrapProduction
+        ? [...STAGING_BOOTSTRAP_INDEXES, ...DESIRED_INDEXES]
+        : DESIRED_INDEXES;
     const collections = Array.from(new Set(targetSpecs.map((i) => i.collection)));
     const existingByCol = new Map();
     for (const col of collections) {

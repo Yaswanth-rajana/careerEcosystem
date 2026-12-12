@@ -104,10 +104,11 @@ export function extractReplicaSet(url?: string): string | null {
  * 7. Security: Never logs credentials, tokens, or raw connection strings with secrets.
  */
 export function validateDatabaseTarget(candidateUrl?: string): string {
-  const isStaging = process.env.DEPLOYMENT_ENV?.trim().toLowerCase() === 'staging';
+  const deploymentEnv = process.env.DEPLOYMENT_ENV?.trim().toLowerCase();
+  const isStaging = deploymentEnv === 'staging';
   if (isStaging) {
     // Staging strictly requires an explicit DATABASE_URL targeting contunity_staging.
-    // Never falls back to TEST_DATABASE_URL or .env production credentials.
+    // Never falls back to TEST_DATABASE_URL, PROD_URL, or .env production credentials.
     const stagingUrl = (candidateUrl || process.env.DATABASE_URL || '').trim();
     if (!stagingUrl) {
       throw new Error(
@@ -122,10 +123,33 @@ export function validateDatabaseTarget(candidateUrl?: string): string {
     if (!stagingDbName || stagingDbName !== 'contunity_staging') {
       throw new Error(
         `CRITICAL SAFETY VIOLATION: Staging target database "${stagingDbName || 'missing'}" is invalid. ` +
-        'Expected "contunity_staging" (production "careerEcoSystem" and all other databases are blocked).'
+        'Expected "contunity_staging" (production and all other databases are blocked).'
       );
     }
     return stagingUrl;
+  }
+
+  if (deploymentEnv === 'production') {
+    // Production strictly requires PROD_URL targeting contunity_production.
+    // Never silently falls back to DATABASE_URL or legacy careerEcoSystem.
+    const prodUrl = (candidateUrl || process.env.PROD_URL || '').trim();
+    if (!prodUrl) {
+      throw new Error(
+        'CRITICAL SAFETY VIOLATION: PROD_URL is required when DEPLOYMENT_ENV=production. ' +
+        'Production cannot fall back to DATABASE_URL.'
+      );
+    }
+    if (!/^mongodb(?:\+srv)?:\/\//i.test(prodUrl)) {
+      throw new Error('CRITICAL SAFETY VIOLATION: PROD_URL is not a valid MongoDB URI.');
+    }
+    const prodDbName = extractDatabaseName(prodUrl);
+    if (!prodDbName || prodDbName !== 'contunity_production') {
+      throw new Error(
+        `CRITICAL SAFETY VIOLATION: Production target database "${prodDbName || 'missing'}" is invalid. ` +
+        'Expected "contunity_production" (legacy "careerEcoSystem", staging, and all other databases are blocked).'
+      );
+    }
+    return prodUrl;
   }
 
   const isTest = process.env.NODE_ENV === 'test' || process.env.APP_ENV === 'test';
@@ -142,9 +166,9 @@ export function validateDatabaseTarget(candidateUrl?: string): string {
         );
       }
 
-      if (testDbName.toLowerCase() === 'careerecosystem') {
+      if (testDbName.toLowerCase() === 'careerecosystem' || testDbName.toLowerCase() === 'contunity_production') {
         throw new Error(
-          'CRITICAL SAFETY VIOLATION: TEST_DATABASE_URL resolves to the production database "careerEcoSystem". Automated tests are strictly forbidden from connecting to production.'
+          `CRITICAL SAFETY VIOLATION: TEST_DATABASE_URL resolves to the production database "${testDbName}". Automated tests are strictly forbidden from connecting to production.`
         );
       }
 
@@ -168,9 +192,9 @@ export function validateDatabaseTarget(candidateUrl?: string): string {
       );
     }
 
-    if (candidateDbName.toLowerCase() === 'careerecosystem') {
+    if (candidateDbName.toLowerCase() === 'careerecosystem' || candidateDbName.toLowerCase() === 'contunity_production') {
       throw new Error(
-        'CRITICAL SAFETY VIOLATION: Automated tests cannot connect to the production database "careerEcoSystem". ' +
+        `CRITICAL SAFETY VIOLATION: Automated tests cannot connect to the production database "${candidateDbName}". ` +
         'Configure an isolated TEST_DATABASE_URL or use mocked in-memory stores.'
       );
     }
@@ -245,11 +269,11 @@ export function validateDatabaseTarget(candidateUrl?: string): string {
     );
   }
 
-  // 5. Fallback to production database careerEcoSystem
+  // 5. Fallback to production database careerEcoSystem or contunity_production
   const dbName = extractDatabaseName(targetUrl);
-  if (dbName && dbName.toLowerCase() === 'careerecosystem') {
+  if (dbName && (dbName.toLowerCase() === 'careerecosystem' || dbName.toLowerCase() === 'contunity_production')) {
     throw new Error(
-      'CRITICAL SAFETY VIOLATION: Production database "careerEcoSystem" is strictly forbidden in development mode. ' +
+      `CRITICAL SAFETY VIOLATION: Production database "${dbName}" is strictly forbidden in development mode. ` +
       'Expected isolated database "pathway_jobs_dev".'
     );
   }
