@@ -1,5 +1,5 @@
 /**
- * Standardized 3-Level Career Growth Trajectories for PATHWAY.ECO.
+ * Standardized 3-Level Career Growth Trajectories for CONTUNITY.COM.
  * Standard progression: Fresher (0–1 yrs) → Associate (1–3 yrs) → Senior (3–5+ yrs).
  * Architect/Lead-level tiers are eliminated across all career paths.
  */

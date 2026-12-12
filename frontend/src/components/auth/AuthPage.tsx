@@ -43,7 +43,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode }) => {
 
       {/* Minimal Footer Notice */}
       <footer className="w-full py-6 text-center text-xs text-slate-500 border-t border-slate-200/80">
-        © {new Date().getFullYear()} PATHWAY.ECO. All rights reserved.
+        © {new Date().getFullYear()} CONTUNITY.COM. All rights reserved.
       </footer>
     </div>
   );

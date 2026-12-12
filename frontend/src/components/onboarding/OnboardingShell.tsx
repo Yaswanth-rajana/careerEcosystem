@@ -17,6 +17,7 @@ import { ExperienceStep } from './steps/ExperienceStep';
 import { SkillsStep } from './steps/SkillsStep';
 import { ProjectsStep } from './steps/ProjectsStep';
 import { CareerDirectionStep } from './steps/CareerDirectionStep';
+import { JobPreferencesStep } from './steps/JobPreferencesStep';
 import { ReviewStep } from './steps/ReviewStep';
 
 import {
@@ -44,6 +45,7 @@ export const OnboardingShell: React.FC = () => {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [isResumed, setIsResumed] = useState<boolean>(false);
+  const [isAlreadyOnboarded, setIsAlreadyOnboarded] = useState<boolean>(false);
 
   // Resume Autofill State
   const [autofillSummary, setAutofillSummary] = useState<AutofillSummary | null>(null);
@@ -94,41 +96,68 @@ export const OnboardingShell: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Auto-save debounce ref
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const userNameRef = useRef(user?.name);
+  userNameRef.current = user?.name;
 
-  // Fetch initial onboarding state
-  useEffect(() => {
-    let isMounted = true;
-    const fetchState = async () => {
+  // Auto-save debounce ref & active initial-fetch abort controller
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const fetchControllerRef = useRef<AbortController | null>(null);
+
+  // Lifecycle-safe onboarding state loader (supports React 18 Strict Mode & manual retries)
+  const loadInitialState = useCallback(
+    async (externalSignal?: AbortSignal) => {
+      if (externalSignal?.aborted) return;
+
+      let controller: AbortController | null = null;
+      if (!externalSignal) {
+        fetchControllerRef.current?.abort();
+        controller = new AbortController();
+        fetchControllerRef.current = controller;
+      }
+      const activeSignal = externalSignal || controller?.signal;
+
       try {
-        const res = await fetch('/api/onboarding');
+        setIsLoading(true);
+        setLoadError(null);
+        const res = await fetch('/api/onboarding', { signal: activeSignal });
+        if (activeSignal?.aborted) return;
+
         if (!res.ok) {
           if (res.status === 401) {
             router.push('/login');
             return;
           }
+          throw new Error('Failed to load your saved onboarding progress.');
         }
         const data = await res.json();
+        if (activeSignal?.aborted) return;
 
-        if (isMounted && data) {
-          const restoredStep = data.progress?.currentStep || 1;
-          const restoredCompleted = data.progress?.completedSteps || [];
-          
+        if (data) {
+          const rawStep = data.progress?.currentStep || 1;
+          const restoredStep = Math.min(Math.max(1, rawStep), 8);
+          const restoredCompleted = Array.isArray(data.progress?.completedSteps)
+            ? data.progress.completedSteps
+            : [];
+
+          if (data.isOnboarded) {
+            setIsAlreadyOnboarded(true);
+          }
+
           if (restoredStep > 1 || restoredCompleted.length > 0) {
             setIsResumed(true);
           }
 
-          setCurrentStep(restoredStep);
+          setCurrentStep(data.isOnboarded ? 8 : restoredStep);
           setCompletedSteps(restoredCompleted);
 
           // Populate payload from normalized profile and user
           if (data.profile || data.name) {
             setPayload({
               aboutYou: {
-                name: data.name || user?.name || '',
+                name: data.name || userNameRef.current || '',
                 phone: data.profile?.phone || '',
                 location: data.profile?.location || '',
                 candidateType: (data.profile?.candidateType as any) || 'STUDENT',
@@ -230,24 +259,40 @@ export const OnboardingShell: React.FC = () => {
             if (
               draftData.autofillSummary &&
               typeof draftData.autofillSummary === 'object' &&
-              !data.isOnboarded
+              !data.isOnboarded &&
+              !draftIsStale
             ) {
               updateAutofillSummary(draftData.autofillSummary);
             }
           }
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (err?.name === 'AbortError' || activeSignal?.aborted) {
+          return;
+        }
         console.error('Failed to load onboarding state:', err);
+        setLoadError(
+          err?.message || 'Unable to load your saved onboarding state. Changes may not sync until reconnected.'
+        );
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (!activeSignal?.aborted) {
+          setIsLoading(false);
+        }
       }
-    };
+    },
+    [router, updateAutofillSummary]
+  );
 
-    fetchState();
+  // Fetch initial onboarding state on mount with AbortController cleanup (React Strict Mode safe)
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchControllerRef.current = controller;
+    loadInitialState(controller.signal);
+
     return () => {
-      isMounted = false;
+      controller.abort();
     };
-  }, [router, user, updateAutofillSummary]);
+  }, [loadInitialState]);
 
   // Debounced progressive auto-save engine
   const triggerAutoSave = useCallback(
@@ -331,6 +376,15 @@ export const OnboardingShell: React.FC = () => {
       }
     }
 
+    if (step === 3) {
+      const isStudent =
+        payload.aboutYou.candidateType === 'STUDENT' ||
+        payload.aboutYou.candidateType === 'GRADUATE';
+      if (!isStudent && !payload.hasNoExperience && payload.experience.length === 0) {
+        newErrors.general = 'Please add at least one work experience entry or mark "No prior work experience".';
+      }
+    }
+
     if (step === 4) {
       if (!payload.skills || payload.skills.length === 0) {
         newErrors.skills = 'Please add at least one skill.';
@@ -385,6 +439,7 @@ export const OnboardingShell: React.FC = () => {
             careerDirection: payload.careerDirection,
             preferences: payload.preferences,
             certifications: payload.certifications,
+            achievements: payload.achievements,
             professionalLinks: payload.professionalLinks,
           },
         }),
@@ -406,7 +461,7 @@ export const OnboardingShell: React.FC = () => {
       }
 
       // Advance step
-      const targetNextStep = data.nextStep ?? (currentStep < 7 ? currentStep + 1 : currentStep);
+      const targetNextStep = Math.min(Math.max(1, data.nextStep ?? (currentStep < 8 ? currentStep + 1 : currentStep)), 8);
       setCurrentStep(targetNextStep);
       scrollToRightPaneTop();
     } catch (err: any) {
@@ -427,8 +482,16 @@ export const OnboardingShell: React.FC = () => {
 
   // Atomic Completion Call
   const handleFinalCompletion = async () => {
-    if (!validateStep(1) || !validateStep(4) || !validateStep(6)) {
-      setErrors({ general: 'Please make sure all required fields are completed.' });
+    const s1 = validateStep(1);
+    const s2 = validateStep(2);
+    const s4 = validateStep(4);
+    const s6 = validateStep(6);
+    if (!s1 || !s2 || !s4 || !s6) {
+      const missingStep = !s1 ? 1 : !s2 ? 2 : !s4 ? 4 : 6;
+      setErrors((prev) => ({
+        ...prev,
+        general: `Please complete all required fields in Step ${missingStep} before finishing.`,
+      }));
       return;
     }
 
@@ -480,7 +543,7 @@ export const OnboardingShell: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#F7F8FC] text-slate-900">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 text-[#6366F1] animate-spin" />
-          <span className="text-xs text-slate-500 font-medium">Loading your PATHWAY profile…</span>
+          <span className="text-xs text-slate-500 font-medium">Loading your CONTUNITY.COM profile…</span>
         </div>
       </div>
     );
@@ -493,12 +556,26 @@ export const OnboardingShell: React.FC = () => {
 
       {/* Main Container: Plain 30% / 70% Split Layout */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:overflow-hidden flex flex-col min-h-0">
+        {isAlreadyOnboarded && (
+          <div className="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 shrink-0">
+            <span className="text-xs font-medium text-emerald-800">
+              Your CONTUNITY.COM profile is already active. You can update details below or return to your dashboard.
+            </span>
+            <button
+              type="button"
+              onClick={() => router.push('/dashboard')}
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors"
+            >
+              Go to Dashboard
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start lg:h-full lg:min-h-0 flex-1">
-          {/* Left Column (30%): Plain Vertical Pathway Stepper */}
+          {/* Left Column (30%): Plain Vertical Stepper */}
           <div className="lg:col-span-4 lg:max-w-sm lg:h-full lg:overflow-y-auto pl-2 pr-2 py-1 shrink-0">
             <OnboardingProgress
               currentStep={currentStep}
-              totalSteps={7}
+              totalSteps={8}
               completedSteps={completedSteps}
               onSelectStep={(step) => {
                 if (completedSteps.includes(step) || step <= currentStep) {
@@ -526,7 +603,22 @@ export const OnboardingShell: React.FC = () => {
 
             {/* Main Active Form Container */}
             <div className="w-full relative">
-              {errors.general && currentStep < 7 && (
+              {loadError && (
+                <div className="mb-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span>{loadError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => loadInitialState()}
+                    className="px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold shrink-0 transition-colors"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+              {errors.general && currentStep < 8 && (
                 <div className="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>{errors.general}</span>
@@ -556,7 +648,10 @@ export const OnboardingShell: React.FC = () => {
                       educationList={payload.education}
                       onChange={(updated) => updatePayload({ education: updated })}
                       errors={errors}
-                      isStudent={payload.aboutYou.candidateType === 'STUDENT'}
+                      isStudent={
+                        payload.aboutYou.candidateType === 'STUDENT' ||
+                        payload.aboutYou.candidateType === 'GRADUATE'
+                      }
                     />
                   )}
 
@@ -597,6 +692,20 @@ export const OnboardingShell: React.FC = () => {
                   )}
 
                   {currentStep === 7 && (
+                    <JobPreferencesStep
+                      formData={payload.preferences}
+                      onChange={(updated) =>
+                        updatePayload({ preferences: { ...payload.preferences, ...updated } })
+                      }
+                      errors={errors}
+                      isStudent={
+                        payload.aboutYou.candidateType === 'STUDENT' ||
+                        payload.aboutYou.candidateType === 'GRADUATE'
+                      }
+                    />
+                  )}
+
+                  {currentStep === 8 && (
                     <ReviewStep
                       payload={payload}
                       accountEmail={user?.email || 'candidate@example.com'}
@@ -612,8 +721,8 @@ export const OnboardingShell: React.FC = () => {
                 </motion.div>
               </AnimatePresence>
 
-              {/* Navigation Controls (Steps 1 to 6) */}
-              {currentStep < 7 && (
+              {/* Navigation Controls (Steps 1 to 7) */}
+              {currentStep < 8 && (
                 <div className="flex items-center justify-between border-t border-slate-200/80 pt-6 mt-8">
                   <button
                     type="button"
@@ -628,9 +737,10 @@ export const OnboardingShell: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="h-12 px-7 rounded-xl bg-blue-600 hover:bg-black text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+                    disabled={saveStatus === 'saving' || isSubmitting}
+                    className="h-12 px-7 rounded-xl bg-blue-600 hover:bg-black text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                   >
-                    <span>Continue</span>
+                    <span>{saveStatus === 'saving' ? 'Saving...' : 'Continue'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -643,7 +753,7 @@ export const OnboardingShell: React.FC = () => {
 
       {/* Footer Notice */}
       <footer className="w-full py-3 text-center text-xs text-slate-500 border-t border-slate-200/80 shrink-0">
-        © {new Date().getFullYear()} PATHWAY.ECO. Mandatory Candidate Profile Foundation. All progress auto-saved server-side.
+        © {new Date().getFullYear()} CONTUNITY.COM. Mandatory Candidate Profile Foundation. All progress auto-saved server-side.
       </footer>
     </div>
   );

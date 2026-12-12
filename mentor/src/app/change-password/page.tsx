@@ -67,7 +67,7 @@ export default function ChangePasswordPage() {
           P
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-display">
-          Welcome to PATHWAY<span className="text-blue-600">.ECO</span>
+          Welcome to CONTUNITY<span className="text-blue-600">.COM</span>
         </h1>
         <p className="mt-1 text-sm font-medium text-slate-500">
           A new password setup is required for your mentor account

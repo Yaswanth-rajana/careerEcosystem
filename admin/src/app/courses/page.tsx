@@ -281,7 +281,7 @@ export default function AdminCoursesPage() {
         onClose={() => setPublishModalOpen(false)}
         onConfirm={handlePublish}
         title="Publish Course to Catalog"
-        message="Publishing this course will make it immediately visible to all candidates across PATHWAY.ECO. The system will verify that all required learning objectives, modules, and lessons are complete."
+        message="Publishing this course will make it immediately visible to all candidates across CONTUNITY.COM. The system will verify that all required learning objectives, modules, and lessons are complete."
         confirmLabel="Publish Course"
         variant="primary"
       />

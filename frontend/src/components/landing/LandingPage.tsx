@@ -33,7 +33,7 @@ const HeroArtwork = () => {
       <div className="relative w-full max-w-2xl lg:max-w-none">
         <Image
           src="/heroImg.png"
-          alt="PATHWAY.ECO Career Path Ecosystem"
+          alt="CONTUNITY.COM Career Path Ecosystem"
           width={1183}
           height={834}
           priority

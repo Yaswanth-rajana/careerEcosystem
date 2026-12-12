@@ -78,7 +78,7 @@ export default function MyPathPage() {
               </div>
             </>
           ) : (
-            /* ================= STATE 2: PREFERRED PATHWAY.ECO EMPTY STATE ================= */
+            /* ================= STATE 2: PREFERRED CONTUNITY.COM EMPTY STATE ================= */
             <>
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-semibold">

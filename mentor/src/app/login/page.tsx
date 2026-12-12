@@ -54,7 +54,7 @@ export default function MentorLoginPage() {
           P
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 font-display">
-          PATHWAY<span className="text-blue-600">.ECO</span>
+          CONTUNITY<span className="text-blue-600">.COM</span>
         </h2>
         <p className="mt-1 text-sm font-medium text-slate-500">
           Mentor Workspace & Operations Portal

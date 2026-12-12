@@ -11,6 +11,9 @@ export default async function DashboardPage() {
   if (!user) {
     redirect('/login?from=/dashboard');
   }
+  if (!user.isOnboarded && user.role === 'CANDIDATE') {
+    redirect('/onboarding');
+  }
 
   let initialData: DashboardDTO | null = null;
   let initialError: string | null = null;

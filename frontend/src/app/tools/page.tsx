@@ -7,8 +7,8 @@ import { cookies } from 'next/headers';
 import { SESSION_COOKIE_NAME } from '@backend/auth/security';
 
 export const metadata = {
-  title: 'Tools Platform | PATHWAY.ECO',
-  description: 'Convert, organize, and prepare your documents without leaving PATHWAY.ECO.',
+  title: 'Tools Platform | CONTUNITY.COM',
+  description: 'Convert, organize, and prepare your documents without leaving CONTUNITY.COM.',
 };
 
 export default function ToolsPage() {
@@ -71,7 +71,7 @@ export default function ToolsPage() {
         <div className="text-center max-w-3xl mx-auto space-y-4 pt-2">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold shadow-xs">
             <Wrench className="w-3.5 h-3.5 text-[#6366F1]" />
-            <span>PATHWAY TOOLS PLATFORM</span>
+            <span>CONTUNITY.COM TOOLS PLATFORM</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight font-display text-slate-900">
@@ -82,7 +82,7 @@ export default function ToolsPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            Convert, organize, and prepare your documents without leaving PATHWAY.ECO.
+            Convert, organize, and prepare your documents without leaving CONTUNITY.COM.
           </p>
 
           {/* Login Requirement Banner if Unauthenticated */}

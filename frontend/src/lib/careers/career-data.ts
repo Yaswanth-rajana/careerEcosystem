@@ -54,7 +54,7 @@ export const CAREER_PATHS: CareerPath[] = [
         description: 'Master core programming fundamentals and problem solving.',
         topics: ['Programming fundamentals', 'Git & GitHub', 'Data structures basics', 'Problem solving'],
         skills: ['JavaScript', 'Git', 'Problem Solving'],
-        recommendedCourse: { id: 'c-se-01', title: 'JavaScript & Algorithms Foundations', provider: 'PATHWAY Academy', level: 'Beginner', available: true },
+        recommendedCourse: { id: 'c-se-01', title: 'JavaScript & Algorithms Foundations', provider: 'CONTUNITY.COM Academy', level: 'Beginner', available: true },
       },
       {
         phaseNumber: '02',
@@ -63,7 +63,7 @@ export const CAREER_PATHS: CareerPath[] = [
         description: 'Build dynamic frontend UIs and backend APIs.',
         topics: ['React framework', 'Node.js & Express', 'RESTful API design', 'SQL & relational databases'],
         skills: ['React', 'Node.js', 'SQL', 'APIs'],
-        recommendedCourse: { id: 'c-se-02', title: 'Full-Stack Web Development with React & Node', provider: 'PATHWAY Academy', level: 'Intermediate', available: true },
+        recommendedCourse: { id: 'c-se-02', title: 'Full-Stack Web Development with React & Node', provider: 'CONTUNITY.COM Academy', level: 'Intermediate', available: true },
       },
       {
         phaseNumber: '03',
@@ -148,7 +148,7 @@ export const CAREER_PATHS: CareerPath[] = [
     },
     learningPhases: [
       { phaseNumber: '01', title: 'FOUNDATIONS', subtitle: 'Linux & Networks', description: 'Master OS command line and cloud networking.', topics: ['Linux command line', 'Shell scripting', 'Networking fundamentals', 'Git'], skills: ['Linux', 'Networking', 'Git'] },
-      { phaseNumber: '02', title: 'CORE SKILLS', subtitle: 'AWS & Compute', description: 'Learn core cloud services and identity access.', topics: ['AWS EC2 & S3', 'IAM security', 'VPC subnets', 'CloudWatch monitoring'], skills: ['AWS', 'VPC', 'IAM', 'Docker'], recommendedCourse: { id: 'c-[#]', title: 'AWS Cloud Architect Practitioner', provider: 'PATHWAY Academy', level: 'Intermediate', available: true } },
+      { phaseNumber: '02', title: 'CORE SKILLS', subtitle: 'AWS & Compute', description: 'Learn core cloud services and identity access.', topics: ['AWS EC2 & S3', 'IAM security', 'VPC subnets', 'CloudWatch monitoring'], skills: ['AWS', 'VPC', 'IAM', 'Docker'], recommendedCourse: { id: 'c-[#]', title: 'AWS Cloud Architect Practitioner', provider: 'CONTUNITY.COM Academy', level: 'Intermediate', available: true } },
       { phaseNumber: '03', title: 'ADVANCED', subtitle: 'DevOps & IaC', description: 'Automate infrastructure with code.', topics: ['Terraform IaC', 'Kubernetes basics', 'CI/CD automation'], skills: ['Terraform', 'Kubernetes', 'CI/CD'] },
     ],
     projects: [
@@ -387,7 +387,7 @@ export const CAREER_PATHS: CareerPath[] = [
     },
     learningPhases: [
       { phaseNumber: '01', title: 'UX FOUNDATIONS', subtitle: 'Principles & Flows', description: 'Master user research and wireframing.', topics: ['UX principles', 'User research', 'User flows', 'Information architecture'], skills: ['User Research', 'Wireframing'] },
-      { phaseNumber: '02', title: 'UI DESIGN', subtitle: 'Figma & Components', description: 'Design visual layouts and design systems.', topics: ['Figma auto-layout', 'Typography & color', 'Design tokens', 'Components'], skills: ['Figma', 'Design Systems'], recommendedCourse: { id: 'c-ux-01', title: 'Figma UI/UX Design System Mastery', provider: 'PATHWAY Academy', level: 'Intermediate', available: true } },
+      { phaseNumber: '02', title: 'UI DESIGN', subtitle: 'Figma & Components', description: 'Design visual layouts and design systems.', topics: ['Figma auto-layout', 'Typography & color', 'Design tokens', 'Components'], skills: ['Figma', 'Design Systems'], recommendedCourse: { id: 'c-ux-01', title: 'Figma UI/UX Design System Mastery', provider: 'CONTUNITY.COM Academy', level: 'Intermediate', available: true } },
     ],
     projects: [
       { id: 'p-ux-01', title: 'Mobile Banking App Experience Design', difficulty: 'Intermediate', skillsRequired: ['Figma', 'User Research', 'Prototyping'], description: 'A complete mobile banking experience from research to interactive prototype.', expectedOutcome: 'Interactive Figma design file and prototype.' },

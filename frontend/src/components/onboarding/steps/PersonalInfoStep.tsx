@@ -55,7 +55,7 @@ export const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
           Tell us about yourself
         </h3>
         <p className="text-xs sm:text-sm text-slate-600">
-          This forms the core foundation of your candidate profile on PATHWAY.ECO.
+          This forms the core foundation of your candidate profile on CONTUNITY.COM.
         </p>
       </div>
 
@@ -130,7 +130,7 @@ export const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
             <input
               id="input-location"
               type="text"
-              placeholder="San Francisco, CA or London, UK"
+              placeholder="Bengaluru, Karnataka or Hyderabad, Telangana"
               value={formData.location || ''}
               onChange={(e) => onChange({ location: e.target.value })}
               className="w-full h-12 px-4 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#6366F1] focus:ring-1 focus:ring-[#6366F1] transition-all"

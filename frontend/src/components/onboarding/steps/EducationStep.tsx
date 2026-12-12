@@ -160,7 +160,22 @@ export const EducationStep: React.FC<EducationStepProps> = ({
                     type="number"
                     placeholder="2022"
                     value={edu.startYear || ''}
-                    onChange={(e) => handleUpdate(idx, { startYear: parseInt(e.target.value) || 2022 })}
+                    onChange={(e) => {
+                      const rawVal = e.target.value;
+                      if (rawVal === '') {
+                        handleUpdate(idx, { startYear: undefined as any });
+                        return;
+                      }
+                      const parsed = parseInt(rawVal, 10);
+                      if (!isNaN(parsed)) {
+                        handleUpdate(idx, { startYear: parsed });
+                      }
+                    }}
+                    onBlur={(e) => {
+                      if (!e.target.value) {
+                        handleUpdate(idx, { startYear: 2022 });
+                      }
+                    }}
                     className="w-full h-11 px-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-[#6366F1] focus:bg-white"
                   />
                 </div>

@@ -46,7 +46,7 @@ export const PersonalizedProgressSection: React.FC<PersonalizedProgressSectionPr
             )}
           </div>
           <p className="text-xs text-slate-600 mt-1">
-            How much of your PATHWAY preparation have you completed for {career.title} {levelData ? `at ${levelData.label} level` : ''}?
+            How much of your CONTUNITY.COM preparation have you completed for {career.title} {levelData ? `at ${levelData.label} level` : ''}?
           </p>
         </div>
 

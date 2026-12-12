@@ -1,9 +1,9 @@
 /**
- * Centralized SMVEN Training Courses Configuration & Career Mapping for PATHWAY.ECO.
+ * Centralized SMVEN Training Courses Configuration & Career Mapping for CONTUNITY.COM.
  *
- * PATHWAY.ECO handles career exploration, guidance, skill-gap analysis, and learning roadmaps.
+ * CONTUNITY.COM handles career exploration, guidance, skill-gap analysis, and learning roadmaps.
  * SMVEN (https://smven.com) handles course delivery, curriculum details, and registrations.
- * All external redirections open in a new browser tab without altering PATHWAY.ECO state.
+ * All external redirections open in a new browser tab without altering CONTUNITY.COM state.
  */
 
 export interface SmvenCourse {

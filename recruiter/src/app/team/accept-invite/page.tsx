@@ -67,7 +67,7 @@ function AcceptInviteContent() {
         {/* Brand */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-2">
-            <span className="text-2xl font-black text-white tracking-tight">PATHWAY<span className="text-blue-500">.ECO</span></span>
+            <span className="text-2xl font-black text-white tracking-tight">CONTUNITY<span className="text-blue-500">.COM</span></span>
           </div>
           <p className="text-xs uppercase tracking-widest text-slate-400 font-semibold">Recruiter Workspace Invitation</p>
         </div>
@@ -95,7 +95,7 @@ function AcceptInviteContent() {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Join Recruitment Team</h3>
             <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-              You have been invited to join a workspace team on PATHWAY.ECO. Click below to accept and activate your workspace role.
+              You have been invited to join a workspace team on CONTUNITY.COM. Click below to accept and activate your workspace role.
             </p>
 
             <button
@@ -186,7 +186,7 @@ function AcceptInviteContent() {
       </div>
 
       <div className="mt-8 text-center text-xs text-slate-500">
-        &copy; {new Date().getFullYear()} PATHWAY.ECO. All rights reserved.
+        &copy; {new Date().getFullYear()} CONTUNITY.COM. All rights reserved.
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ export const DiscoveryEndSection: React.FC<DiscoveryEndSectionProps> = ({ onScro
     <div className="mt-16 mb-8 text-center py-10 px-6 rounded-3xl bg-slate-50 border border-slate-200/80 space-y-4">
       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-200/80 text-slate-700 text-xs font-semibold">
         <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-        <span>YOUR PATHWAY STARTS HERE</span>
+        <span>YOUR CONTUNITY.COM JOURNEY STARTS HERE</span>
       </div>
 
       <h3 className="text-xl sm:text-2xl font-bold font-display text-slate-900">

@@ -95,7 +95,7 @@ function RecruiterSetupPasswordContent() {
             <Building2 className="w-5 h-5" />
           </div>
           <span className="font-display font-extrabold text-2xl text-slate-900 tracking-tight">
-            PATHWAY<span className="text-blue-600 font-normal">.ECO</span>
+            CONTUNITY<span className="text-blue-600 font-normal">.COM</span>
           </span>
         </div>
 

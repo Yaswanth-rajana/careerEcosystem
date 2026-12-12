@@ -3,8 +3,9 @@ import './globals.css';
 import { RecruiterAuthProvider } from '@/lib/recruiterAuthContext';
 
 export const metadata: Metadata = {
-  title: 'PATHWAY.ECO — Employer & Recruiter Portal',
-  description: 'Enterprise recruitment and talent acquisition workspace for PATHWAY.ECO.',
+  title: 'CONTUNITY.COM — Employer & Recruiter Portal',
+  description: 'Enterprise recruitment and talent acquisition workspace for CONTUNITY.COM.',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

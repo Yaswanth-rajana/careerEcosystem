@@ -4,8 +4,8 @@ import './globals.css';
 import { AdminAuthProvider } from '@/lib/adminAuthContext';
 
 export const metadata: Metadata = {
-  title: 'PATHWAY.ECO | Admin Portal',
-  description: 'Enterprise Administrative Control Plane and Management Portal for PATHWAY.ECO',
+  title: 'CONTUNITY.COM | Admin Portal',
+  description: 'Enterprise Administrative Control Plane and Management Portal for CONTUNITY.COM',
   robots: {
     index: false,
     follow: false,

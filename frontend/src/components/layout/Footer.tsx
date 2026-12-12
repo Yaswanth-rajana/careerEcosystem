@@ -3,12 +3,19 @@ import Link from 'next/link';
 import { Compass } from 'lucide-react';
 
 export const Footer = () => {
+  const showFullEcosystem = process.env.NEXT_PUBLIC_ENABLE_FULL_ECOSYSTEM === 'true';
   const exploreLinks = [
     { label: 'Career Discovery', href: '#beat-02-possibilities' },
-    { label: 'Courses', href: '#beat-04-learning' },
-    { label: 'Mentorship', href: '#beat-05-guidance' },
+    ...(showFullEcosystem
+      ? [
+          { label: 'Courses', href: '#beat-04-learning' },
+          { label: 'Mentorship', href: '#beat-05-guidance' },
+        ]
+      : []),
     { label: 'Jobs', href: '/jobs' },
-    { label: 'Hire Talent (For Employers)', href: '/employers/apply' },
+    ...(showFullEcosystem
+      ? [{ label: 'Hire Talent (For Employers)', href: '/employers/apply' }]
+      : []),
   ];
 
   const journeyLinks = [
@@ -37,7 +44,7 @@ export const Footer = () => {
                 <Compass className="w-4 h-4 text-white" />
               </div>
               <span className="font-display font-extrabold text-lg text-slate-900">
-                PATHWAY<span className="text-brand-indigo font-normal">.ECO</span>
+                CONTUNITY<span className="text-brand-indigo font-normal">.COM</span>
               </span>
             </div>
             <p className="text-xs leading-relaxed text-slate-500 max-w-xs">
@@ -115,7 +122,7 @@ export const Footer = () => {
 
         {/* Bottom Copyright Bar */}
         <div className="pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs gap-4 text-slate-500">
-          <p>© {new Date().getFullYear()} PATHWAY.ECO. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} CONTUNITY.COM. All rights reserved.</p>
         </div>
 
       </div>

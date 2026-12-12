@@ -156,7 +156,7 @@ export default function NewJobPage() {
   return (
     <RecruiterShell
       title="Create New Job Posting"
-      subtitle="Publish an opening to the PATHWAY.ECO candidate marketplace or save as draft"
+      subtitle="Publish an opening to the CONTUNITY.COM candidate marketplace or save as draft"
     >
       <div className="max-w-4xl mx-auto space-y-8 pb-16">
         <Link

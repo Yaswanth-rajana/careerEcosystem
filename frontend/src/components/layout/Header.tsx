@@ -37,7 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
   const pathname = usePathname();
   const router = useRouter();
   const { user: contextUser, isLoading, logout: contextLogout } = useAuth();
-  
+
   const currentUser = initialUser !== undefined ? initialUser : contextUser;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -145,8 +145,12 @@ export const Header: React.FC<HeaderProps> = ({
       badge: savedRoles.length > 1 ? `${savedRoles.length}` : undefined,
       subItems: myPathSubItems.length > 0 ? myPathSubItems : undefined,
     },
-    { label: 'Learn', href: '/learn' },
-    { label: 'Mentors', href: '/mentors' },
+    ...(process.env.NEXT_PUBLIC_ENABLE_FULL_ECOSYSTEM === 'true'
+      ? [
+          { label: 'Learn', href: '/learn' },
+          { label: 'Mentors', href: '/mentors' },
+        ]
+      : []),
     ...(!shouldHideJobs ? [{ label: 'Jobs', href: '/jobs' }] : []),
     { label: 'Tools', href: '/tools' },
   ];
@@ -154,8 +158,8 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-xl transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
-        {/* PATHWAY.ECO Brand Logo with CSS 360° Spin Hover */}
+
+        {/* CONTUNITY.COM Brand Logo with CSS 360° Spin Hover */}
         <Link
           href={currentUser ? '/dashboard' : '/'}
           className="flex items-center gap-2.5 group shrink-0 focus:outline-none"
@@ -167,7 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div className="flex flex-col">
             <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A] flex items-center gap-0.5">
-              PATHWAY<span className="text-blue-600 font-normal">.ECO</span>
+              CONTUNITY<span className="text-blue-600 font-normal">.COM</span>
             </span>
           </div>
         </Link>
@@ -240,14 +244,16 @@ export const Header: React.FC<HeaderProps> = ({
                         <span>Profile & Settings</span>
                       </Link>
 
-                      <Link
-                        href="/mentors/bookings"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-                      >
-                        <Calendar className="w-4 h-4 text-blue-600" />
-                        <span>Mentorship Sessions</span>
-                      </Link>
+                      {process.env.NEXT_PUBLIC_ENABLE_FULL_ECOSYSTEM === 'true' && (
+                        <Link
+                          href="/mentors/bookings"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                        >
+                          <Calendar className="w-4 h-4 text-blue-600" />
+                          <span>Mentorship Sessions</span>
+                        </Link>
+                      )}
                     </div>
 
                     {/* Logout Option */}

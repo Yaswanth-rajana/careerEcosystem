@@ -1,5 +1,5 @@
 /**
- * Structured career directions data configuration for PATHWAY.ECO.
+ * Structured career directions data configuration for CONTUNITY.COM.
  * Defines the 10 specific IT, Cloud, DevOps, and Infrastructure career directions,
  * their detailed card descriptions, required technical skills, experience levels,
  * salary benchmarks, and exploration routes.

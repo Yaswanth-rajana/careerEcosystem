@@ -101,7 +101,7 @@ export const MentorHero: React.FC = () => {
             <div className="relative w-full max-w-lg lg:max-w-none rounded-2xl overflow-hidden border border-slate-200/80 bg-white/40 backdrop-blur-md shadow-2xl group">
               <Image
                 src="/mentorHero.png"
-                alt="PATHWAY.ECO 1-on-1 Mentorship Visual"
+                alt="CONTUNITY.COM 1-on-1 Mentorship Visual"
                 width={1200}
                 height={675}
                 priority

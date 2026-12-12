@@ -171,7 +171,7 @@ export const SocialAuthButton: React.FC<SocialAuthButtonProps> = ({
         }`}
       />
 
-      {/* Fallback PATHWAY styled button shown while GIS is loading or if disabled */}
+      {/* Fallback CONTUNITY.COM styled button shown while GIS is loading or if disabled */}
       {(!isGisReady || disabled) && (
         <button
           type="button"

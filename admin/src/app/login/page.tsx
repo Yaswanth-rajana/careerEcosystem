@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
             <Compass className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-display flex items-center justify-center gap-1.5">
-            PATHWAY<span className="text-blue-600 font-normal">.ECO</span>
+            CONTUNITY<span className="text-blue-600 font-normal">.COM</span>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
               ADMIN
             </span>
@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
 
         {/* Footer info */}
         <div className="text-center mt-6 text-[11px] text-slate-500">
-          PATHWAY.ECO Security & Operations &copy; {new Date().getFullYear()}
+          CONTUNITY.COM Security & Operations &copy; {new Date().getFullYear()}
         </div>
       </div>
     </div>

@@ -234,7 +234,7 @@ export default function EmployerApplyPage() {
             Employer Application Received
           </h1>
           <p className="text-slate-600 text-base max-w-md mx-auto mb-6">
-            Thank you for applying to hire with PATHWAY.ECO. Your company profile has been submitted for verification.
+            Thank you for applying to hire with CONTUNITY.COM. Your company profile has been submitted for verification.
           </p>
 
           <div className="w-full max-w-md bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-left mb-8 space-y-3">
@@ -668,7 +668,7 @@ export default function EmployerApplyPage() {
                   Employer Trust & Safety Policy
                 </div>
                 <p>
-                  To protect candidates, PATHWAY.ECO requires verified company identity before opening job posting privileges. Applications submitted with generic personal emails (such as @gmail or @yahoo) may experience delays or require additional domain verification.
+                  To protect candidates, CONTUNITY.COM requires verified company identity before opening job posting privileges. Applications submitted with generic personal emails (such as @gmail or @yahoo) may experience delays or require additional domain verification.
                 </p>
               </div>
 

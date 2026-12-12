@@ -187,7 +187,7 @@ export const CareerDetailClientView: React.FC<CareerDetailClientViewProps> = ({
           levelData={levelData}
         />
 
-        {/* Section 16 — PATHWAY Ecosystem Loop */}
+        {/* Section 16 — CONTUNITY.COM Ecosystem Loop */}
         <CareerLoopSection />
       </main>
     </>

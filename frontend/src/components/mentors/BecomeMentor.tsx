@@ -31,7 +31,7 @@ export const BecomeMentor: React.FC = () => {
             </h2>
 
             <p className="text-base text-slate-600">
-              Help someone take their next step while expanding your impact across the PATHWAY.ECO career ecosystem.
+              Help someone take their next step while expanding your impact across the CONTUNITY.COM career ecosystem.
             </p>
 
             {/* 3 Benefits */}
@@ -66,7 +66,7 @@ export const BecomeMentor: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Apply as a PATHWAY.ECO Mentor"
+        title="Apply as a CONTUNITY.COM Mentor"
         maxWidth="md"
       >
         <div className="space-y-4 text-left">
@@ -75,7 +75,7 @@ export const BecomeMentor: React.FC = () => {
             <div className="text-xs space-y-1">
               <p className="font-bold text-slate-900">Mentor Application System</p>
               <p className="text-slate-600">
-                PATHWAY.ECO mentor onboarding will open soon for experienced engineers, designers, product managers, and data leaders.
+                CONTUNITY.COM mentor onboarding will open soon for experienced engineers, designers, product managers, and data leaders.
               </p>
             </div>
           </div>

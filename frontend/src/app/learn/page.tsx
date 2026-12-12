@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'IT Infrastructure Training Programs | PATHWAY.ECO & SMVEN',
+  title: 'IT Infrastructure Training Programs | CONTUNITY.COM & SMVEN',
   description:
     'Explore verified IT Infrastructure training courses by SMVEN. Direct registration for Cloud Computing, DevOps, Virtualization, Server, Storage, and Backup Engineering.',
 };
@@ -61,7 +61,7 @@ export default function LearnPage() {
             SMVEN Training Programs
           </h1>
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-            PATHWAY.ECO directs candidates to verified enterprise IT Infrastructure courses delivered by{' '}
+            CONTUNITY.COM directs candidates to verified enterprise IT Infrastructure courses delivered by{' '}
             <a
               href={SMVEN_IT_INFRASTRUCTURE_URL}
               target="_blank"
@@ -77,7 +77,7 @@ export default function LearnPage() {
           <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200/80 text-xs text-blue-900 max-w-2xl mx-auto flex items-center justify-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
             <span>
-              All external course links open in a new tab, keeping your PATHWAY.ECO roadmap intact.
+              All external course links open in a new tab, keeping your CONTUNITY.COM roadmap intact.
             </span>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function LearnPage() {
               </h3>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Use PATHWAY.ECO’s career exploration tools to evaluate your current technical competencies,
+              Use CONTUNITY.COM’s career exploration tools to evaluate your current technical competencies,
               measure your skill gap, and discover the exact role roadmap for your experience level.
             </p>
           </div>

@@ -16,7 +16,7 @@ export const AuthHeader: React.FC = () => {
         </div>
         <div className="flex flex-col">
           <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A] flex items-center gap-0.5">
-            PATHWAY<span className="text-[#6366F1] font-normal">.ECO</span>
+            CONTUNITY<span className="text-[#6366F1] font-normal">.COM</span>
           </span>
         </div>
       </Link>

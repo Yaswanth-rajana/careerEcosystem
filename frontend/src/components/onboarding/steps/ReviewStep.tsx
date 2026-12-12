@@ -28,10 +28,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
       {/* Header text */}
       <div className="space-y-1">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Step 07 — Final Review & Activation
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Step 08 — Final Review & Activation
         </div>
         <h3 className="text-2xl font-bold font-display text-slate-900">
-          Your PATHWAY is taking shape.
+          Your CONTUNITY.COM profile is ready.
         </h3>
         <p className="text-xs sm:text-sm text-slate-600">
           Review your candidate profile information before completing onboarding and unlocking your dashboard.
@@ -154,7 +154,38 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           </div>
         </div>
 
-        {/* Card 5: Direction & Goal */}
+        {/* Card 5: Projects */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
+              <FolderGit2 className="w-4 h-4 text-blue-600" />
+              <span>Projects ({projects.length})</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onEditStep(5)}
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            >
+              <Edit2 className="w-3.5 h-3.5" /> Edit
+            </button>
+          </div>
+          {projects.length === 0 ? (
+            <p className="text-xs text-slate-500 italic">No projects added yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {projects.map((p, idx) => (
+                <div key={idx} className="text-xs text-slate-600 space-y-0.5">
+                  <div className="font-semibold text-slate-900">{p.title}</div>
+                  {p.technologies && p.technologies.length > 0 && (
+                    <div className="text-slate-500">{p.technologies.slice(0, 6).join(', ')}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Card 6: Direction & Goal */}
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
@@ -176,6 +207,29 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
             {careerDirection.timeframe && <div><strong className="text-slate-900">Timeline:</strong> {careerDirection.timeframe}</div>}
           </div>
         </div>
+
+        {/* Card 7: Job & Ecosystem Preferences */}
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
+              <Sliders className="w-4 h-4 text-blue-600" />
+              <span>Job Preferences</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onEditStep(7)}
+              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            >
+              <Edit2 className="w-3.5 h-3.5" /> Edit
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
+            <div><strong className="text-slate-900">Job Type:</strong> {preferences?.preferredJobType || 'Full-time'}</div>
+            <div><strong className="text-slate-900">Work Mode:</strong> {preferences?.workEnvironment || 'Remote'}</div>
+            {preferences?.preferredLocation && <div><strong className="text-slate-900">Preferred Location:</strong> {preferences.preferredLocation}</div>}
+            {preferences?.availableHoursPerWeek && <div><strong className="text-slate-900">Weekly Hours:</strong> {preferences.availableHoursPerWeek}</div>}
+          </div>
+        </div>
       </div>
 
       {/* Completion Action Callout */}
@@ -183,7 +237,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
         <div className="space-y-1">
           <h4 className="text-lg font-bold font-display text-slate-900">Ready to activate your career hub?</h4>
           <p className="text-xs text-slate-600">
-            Completing onboarding saves your candidate profile foundation atomically and redirects you directly to your personalized PATHWAY.ECO dashboard.
+            Completing onboarding saves your candidate profile foundation atomically and redirects you directly to your personalized CONTUNITY.COM dashboard.
           </p>
         </div>
 
@@ -196,7 +250,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           {isSubmitting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
-              <span>Activating Your PATHWAY…</span>
+              <span>Activating Your Profile…</span>
             </>
           ) : (
             <>

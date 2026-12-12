@@ -67,7 +67,7 @@ export function MentorSidebar({
             </div>
             <div>
               <span className="font-bold text-slate-900 text-sm tracking-tight flex items-center gap-1.5">
-                PATHWAY<span className="text-blue-600">.ECO</span>
+                CONTUNITY<span className="text-blue-600">.COM</span>
               </span>
               <span className="text-[10px] font-semibold text-blue-600 uppercase tracking-wider block -mt-0.5">
                 Mentor Workspace
@@ -130,7 +130,7 @@ export function MentorSidebar({
               process.env.NEXT_PUBLIC_APP_URL
                 ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '')}/mentors`
                 : process.env.NODE_ENV === 'production'
-                ? 'https://frontend-two-pi-85.vercel.app/mentors'
+                ? 'https://contunity.com/mentors'
                 : 'http://localhost:3000/mentors'
             }
             target="_blank"

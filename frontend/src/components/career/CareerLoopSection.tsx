@@ -22,7 +22,7 @@ export const CareerLoopSection: React.FC = () => {
       <div className="relative z-10 max-w-3xl mx-auto space-y-6">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-blue-300">
           <Repeat className="w-3.5 h-3.5 text-blue-400" />
-          <span>THE PATHWAY CONTINUOUS ECOSYSTEM</span>
+          <span>THE CONTUNITY.COM CONTINUOUS ECOSYSTEM</span>
         </div>
 
         <h2 className="text-3xl sm:text-4xl font-extrabold font-display">

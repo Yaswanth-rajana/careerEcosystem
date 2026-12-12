@@ -34,7 +34,7 @@ export const JobReadinessSection: React.FC<JobReadinessSectionProps> = ({ career
             Keep building until you&apos;re ready to apply.
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Your readiness score reflects your overall PATHWAY preparation completion across skills, projects, practice, and profile strength.
+            Your readiness score reflects your overall CONTUNITY.COM preparation completion across skills, projects, practice, and profile strength.
           </p>
         </div>
 
@@ -47,7 +47,7 @@ export const JobReadinessSection: React.FC<JobReadinessSectionProps> = ({ career
             <ArrowRight className="w-4 h-4" />
           </Link>
           <span className="text-[11px] text-slate-500 font-medium">
-            PATHWAY Activity Completion: <strong>{metrics.overallPathwayProgress}%</strong>
+            CONTUNITY.COM Activity Completion: <strong>{metrics.overallPathwayProgress}%</strong>
           </span>
         </div>
       </div>

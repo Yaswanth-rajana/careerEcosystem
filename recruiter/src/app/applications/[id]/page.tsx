@@ -243,7 +243,7 @@ export default function ApplicationDetailPage() {
                     )}
                   </div>
                   <p className="text-xs font-medium text-slate-600">
-                    {app.candidate.headline || 'Candidate on PATHWAY.ECO'}
+                    {app.candidate.headline || 'Candidate on CONTUNITY.COM'}
                   </p>
                   <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-500 pt-0.5">
                     <span className="inline-flex items-center gap-1 text-slate-600">

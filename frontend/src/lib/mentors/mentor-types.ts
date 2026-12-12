@@ -47,7 +47,7 @@ export interface Mentor {
   id: string;
   name: string;
   avatar: string;
-  badgeLabel: string; // e.g. 'PATHWAY.ECO Mentor'
+  badgeLabel: string; // e.g. 'CONTUNITY.COM Mentor'
   role: string;
   domain: string; // e.g. 'Enterprise Technology', 'AI & Data Science'
   companyType?: string;

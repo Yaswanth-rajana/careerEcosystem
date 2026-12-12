@@ -17,10 +17,10 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({ saveStatus, 
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#6366F1] to-[#8B5CF6] flex items-center justify-center text-white font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
-              P
+              C
             </div>
             <span className="font-display font-bold text-lg text-slate-900 tracking-tight">
-              PATHWAY<span className="text-[#6366F1]">.ECO</span>
+              CONTUNITY<span className="text-[#6366F1]">.COM</span>
             </span>
           </Link>
           <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6366F1]/10 border border-[#6366F1]/20 text-[#6366F1] text-[11px] font-semibold">
@@ -51,7 +51,7 @@ export const OnboardingHeader: React.FC<OnboardingHeaderProps> = ({ saveStatus, 
               </>
             )}
             {saveStatus === 'error' && (
-              <span className="text-rose-600 font-medium">Saving failed. Retrying…</span>
+              <span className="text-rose-600 font-medium">Saving failed. Please try again.</span>
             )}
           </div>
         </div>

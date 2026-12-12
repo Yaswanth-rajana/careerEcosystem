@@ -9,7 +9,7 @@ const OnboardingShell = dynamic(
       <div className="min-h-screen flex items-center justify-center bg-[#F7F8FC] text-slate-900">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 text-[#6366F1] animate-spin" />
-          <span className="text-xs text-slate-500 font-medium">Loading your PATHWAY profile…</span>
+          <span className="text-xs text-slate-500 font-medium">Loading your CONTUNITY.COM profile…</span>
         </div>
       </div>
     ),
@@ -17,8 +17,8 @@ const OnboardingShell = dynamic(
 );
 
 export const metadata = {
-  title: 'Build Your PATHWAY | Candidate Onboarding',
-  description: 'Complete your mandatory candidate profile foundation on PATHWAY.ECO for skill-gap analysis, course recommendations, mentor matching, and AI career guidance.',
+  title: 'Build Your Profile | CONTUNITY.COM Onboarding',
+  description: 'Complete your mandatory candidate profile foundation on CONTUNITY.COM for skill-gap analysis, course recommendations, mentor matching, and AI career guidance.',
 };
 
 export default function OnboardingPage() {

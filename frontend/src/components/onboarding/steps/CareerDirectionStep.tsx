@@ -70,7 +70,7 @@ export const CareerDirectionStep: React.FC<CareerDirectionStepProps> = ({
           What are you working toward?
         </h3>
         <p className="text-xs sm:text-sm text-slate-600">
-          Define your target job role(s) and primary objective. This powers PATHWAY.ECO skill-gap analysis and AI roadmap recommendations.
+          Define your target job role(s) and primary objective. This powers CONTUNITY.COM skill-gap analysis and AI roadmap recommendations.
         </p>
       </div>
 

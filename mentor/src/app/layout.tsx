@@ -3,8 +3,9 @@ import './globals.css';
 import { MentorAuthProvider } from '@/lib/mentorAuthContext';
 
 export const metadata: Metadata = {
-  title: 'Mentor Portal | PATHWAY.ECO',
-  description: 'Operational Mentorship Workspace for PATHWAY.ECO Mentors',
+  title: 'Mentor Portal | CONTUNITY.COM',
+  description: 'Operational Mentorship Workspace for CONTUNITY.COM Mentors',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

@@ -172,7 +172,7 @@ export function analyzeSkillGap(
 }
 
 /**
- * Calculates preparation progress across 5 PATHWAY activity dimensions:
+ * Calculates preparation progress across 5 CONTUNITY.COM activity dimensions:
  * Learning, Practical Work, Practice, Mentorship, Profile.
  * Maps cleanly into the 6-stage roadmap:
  * 0: Learn, 1: Practice, 2: Get Mentored, 3: Prepare, 4: Get Job Ready, 5: Find Opportunities
@@ -232,7 +232,7 @@ export function calculateCareerProgress(
   if (candidate.careerGoal) profileScore += 10;
   const profilePercent = Math.min(100, profileScore);
 
-  // Weighted Overall PATHWAY Progress
+  // Weighted Overall CONTUNITY.COM Progress
   const overallPathwayProgress = Math.round(
     learningPercent * 0.35 +
       projectsPercent * 0.25 +

@@ -98,7 +98,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-base tracking-tight text-[#0F172A] flex items-center gap-0.5">
-                  PATHWAY<span className="text-blue-600 font-normal">.ECO</span>
+                  CONTUNITY<span className="text-blue-600 font-normal">.COM</span>
                 </span>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Control Plane

@@ -481,7 +481,7 @@ export default function AdminMentorApplicationDetailPage({
         onClose={() => setApproveModalOpen(false)}
         onConfirm={handleApprove}
         title="Approve Mentor Application"
-        message={`Authorize ${application.fullName} as an official PATHWAY.ECO mentor? This will activate their User account with role MENTOR, create their MentorProfile, generate a 24-hour setup token, and dispatch a welcome email.`}
+        message={`Authorize ${application.fullName} as an official CONTUNITY.COM mentor? This will activate their User account with role MENTOR, create their MentorProfile, generate a 24-hour setup token, and dispatch a welcome email.`}
         confirmLabel="Approve & Send Welcome"
         variant="primary"
       />

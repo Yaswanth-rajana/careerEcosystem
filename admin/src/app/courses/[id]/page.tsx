@@ -295,7 +295,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
         onClose={() => setPublishModalOpen(false)}
         onConfirm={handlePublish}
         title="Publish Course to Candidate Catalog"
-        message="This action publishes the course live to PATHWAY.ECO. The backend CoursePublishingService will verify that learning objectives, modules, and lessons are present."
+        message="This action publishes the course live to CONTUNITY.COM. The backend CoursePublishingService will verify that learning objectives, modules, and lessons are present."
         confirmLabel="Publish Course"
         variant="primary"
       />

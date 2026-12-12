@@ -18,7 +18,8 @@ const STEP_ITEMS = [
   { num: 4, title: 'Skills', subtitle: 'Competencies & levels' },
   { num: 5, title: 'Projects', subtitle: 'Portfolio & code repos' },
   { num: 6, title: 'Career Direction', subtitle: 'Target role & career vision' },
-  { num: 7, title: 'Review & Activate', subtitle: 'Confirm candidate profile' },
+  { num: 7, title: 'Job Preferences', subtitle: 'Work mode, location & learning' },
+  { num: 8, title: 'Review & Activate', subtitle: 'Confirm candidate profile' },
 ];
 
 export const OnboardingProgress: React.FC<OnboardingProgressProps> = ({
@@ -28,17 +29,18 @@ export const OnboardingProgress: React.FC<OnboardingProgressProps> = ({
   onSelectStep,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const percentage = Math.round((currentStep / totalSteps) * 100);
+  const clampedStep = Math.min(Math.max(1, currentStep), totalSteps);
+  const percentage = Math.round((clampedStep / totalSteps) * 100);
 
   return (
     <div className="w-full space-y-5 text-left pl-3 pr-2 py-1">
       {/* Header Summary */}
       <div className="space-y-2.5 border-b border-slate-200/80 pb-4">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6366F1]/10 border border-[#6366F1]/20 text-[#6366F1] text-[10px] font-bold uppercase tracking-wider">
-          <Sparkles className="w-3 h-3" /> Career Pathway
+          <Sparkles className="w-3 h-3" /> CONTUNITY.COM
         </div>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-xl font-bold font-display text-slate-900">Your Pathway</h2>
+          <h2 className="text-xl font-bold font-display text-slate-900">Your Profile</h2>
           <span className="text-sm font-bold text-[#6366F1] font-mono">{percentage}%</span>
         </div>
 

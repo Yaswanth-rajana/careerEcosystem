@@ -17,10 +17,34 @@ const outfit = Outfit({
   display: 'swap',
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.NODE_ENV === 'production' ? 'https://contunity.com' : 'http://localhost:3000');
+
 export const metadata: Metadata = {
-  title: 'Pathway Ecosystem | What\'s Next For Your Career?',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "CONTUNITY.COM | What's Next For Your Career?",
+    template: '%s | CONTUNITY.COM',
+  },
   description: 'The unified career platform helping students, graduates, and professionals discover, prepare, and thrive in their dream careers.',
-  keywords: ['Career Growth', 'Mentorship', 'Skills', 'Job Readiness', 'Professional Development'],
+  keywords: ['Career Growth', 'Mentorship', 'Skills', 'Job Readiness', 'Professional Development', 'CONTUNITY.COM'],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: siteUrl,
+    siteName: 'CONTUNITY.COM',
+    title: "CONTUNITY.COM | What's Next For Your Career?",
+    description: 'The unified career platform helping students, graduates, and professionals discover, prepare, and thrive in their dream careers.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "CONTUNITY.COM | What's Next For Your Career?",
+    description: 'The unified career platform helping students, graduates, and professionals discover, prepare, and thrive in their dream careers.',
+  },
   icons: {
     icon: '/icon.svg',
   },

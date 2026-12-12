@@ -169,7 +169,7 @@ export default function MentorServicesPage() {
           <EmptyState
             icon={Briefcase}
             title="You haven't added any services yet"
-            description="Create your first mentorship service so candidates on PATHWAY.ECO can book time with you."
+            description="Create your first mentorship service so candidates on CONTUNITY.COM can book time with you."
             actionText="Create Your First Service"
             onAction={handleOpenCreate}
           />

@@ -57,7 +57,7 @@ function RecruiterLoginForm() {
             <Building2 className="w-5 h-5" />
           </div>
           <span className="font-display font-extrabold text-2xl text-slate-900 tracking-tight">
-            PATHWAY<span className="text-blue-600 font-normal">.ECO</span>
+            CONTUNITY<span className="text-blue-600 font-normal">.COM</span>
           </span>
         </div>
 
@@ -139,12 +139,12 @@ function RecruiterLoginForm() {
                 process.env.NEXT_PUBLIC_APP_URL
                   ? `${process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '')}/employers/apply`
                   : process.env.NODE_ENV === 'production'
-                  ? 'https://frontend-two-pi-85.vercel.app/employers/apply'
+                  ? 'https://contunity.com/employers/apply'
                   : 'http://localhost:3000/employers/apply'
               }
               className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold hover:underline"
             >
-              Apply to Hire on PATHWAY.ECO &rarr;
+              Apply to Hire on CONTUNITY.COM &rarr;
             </a>
           </div>
         </div>

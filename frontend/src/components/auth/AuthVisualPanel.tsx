@@ -17,7 +17,7 @@ export const AuthVisualPanel: React.FC<AuthVisualPanelProps> = ({ mode, imageSrc
       <div className="absolute inset-0 z-0 overflow-hidden">
         <Image
           src={finalImageSrc}
-          alt="PATHWAY.ECO Authentication Visual"
+          alt="CONTUNITY.COM Authentication Visual"
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"

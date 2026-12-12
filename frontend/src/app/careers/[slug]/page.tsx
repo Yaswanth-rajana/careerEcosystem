@@ -9,10 +9,10 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const career = getCareerPathBySlug(params.slug);
-  if (!career) return { title: 'Career Not Found | PATHWAY.ECO' };
+  if (!career) return { title: 'Career Not Found | CONTUNITY.COM' };
 
   return {
-    title: `${career.title} Career Roadmap & Execution Plan | PATHWAY.ECO`,
+    title: `${career.title} Career Roadmap & Execution Plan | CONTUNITY.COM`,
     description: career.shortDescription,
   };
 }

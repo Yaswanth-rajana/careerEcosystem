@@ -195,7 +195,7 @@ export const LearningRoadmapSection: React.FC<LearningRoadmapSectionProps> = ({
                       <span>{matchingSmvenCourse?.title ? `${matchingSmvenCourse.title} Training` : course?.title || `${career.title} Pathway Modules`}</span>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      Provider: <strong className="text-slate-700">{matchingSmvenCourse ? 'SMVEN Training' : course?.provider || 'PATHWAY Recommended Learning'}</strong>
+                      Provider: <strong className="text-slate-700">{matchingSmvenCourse ? 'SMVEN Training' : course?.provider || 'CONTUNITY.COM Recommended Learning'}</strong>
                     </p>
                     {matchingSmvenCourse ? (
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 inline-block font-semibold">

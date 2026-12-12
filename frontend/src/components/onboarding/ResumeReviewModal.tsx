@@ -594,7 +594,7 @@ export const ResumeReviewModal: React.FC<ResumeReviewModalProps> = ({
                   <AlertCircle className="h-4 w-4 shrink-0" />
                 )}
                 {applyState === 'success'
-                  ? 'Approved fields were added to your PATHWAY profile.'
+                  ? 'Approved fields were added to your CONTUNITY.COM profile.'
                   : applyError}
               </span>
             </div>

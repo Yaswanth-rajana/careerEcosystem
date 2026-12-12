@@ -84,7 +84,7 @@ export const ConversionProgress: React.FC<ConversionProgressProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
           <span>{getStepText()}</span>
-          <span className="font-mono text-slate-400">PATHWAY SERVERLESS ENGINE</span>
+          <span className="font-mono text-slate-400">CONTUNITY.COM SERVERLESS ENGINE</span>
         </div>
 
         {/* Animated Progress Track */}

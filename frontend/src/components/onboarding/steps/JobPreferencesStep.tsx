@@ -69,7 +69,7 @@ export const JobPreferencesStep: React.FC<JobPreferencesStepProps> = ({
           Job, Learning & Mentorship Preferences
         </h3>
         <p className="text-xs sm:text-sm text-slate-600">
-          Configure your work environment, available learning hours, and guidance needs to personalize your PATHWAY experience.
+          Configure your work environment, available learning hours, and guidance needs to personalize your CONTUNITY.COM experience.
         </p>
       </div>
 

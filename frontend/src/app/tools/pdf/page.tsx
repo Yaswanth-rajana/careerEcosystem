@@ -258,7 +258,7 @@ export default function PdfToolsPage() {
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[#6366F1] text-xs font-bold font-mono">
             <Layers className="w-3.5 h-3.5" />
-            <span>PATHWAY PDF SUITE</span>
+            <span>CONTUNITY.COM PDF SUITE</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight font-display text-slate-900">

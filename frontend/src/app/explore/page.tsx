@@ -6,7 +6,7 @@ import { ExploreClientPage } from './ExploreClientPage';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Explore Career Directions | PATHWAY.ECO',
+  title: 'Explore Career Directions | CONTUNITY.COM',
   description: 'Discover industry career paths across Cloud, DevOps, Infrastructure, and Enterprise IT.',
 };
 

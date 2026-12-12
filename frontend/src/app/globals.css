@@ -72,3 +72,104 @@
   background: #CBD5E1;
   border-radius: 4px;
 }
+
+/* ==========================================================================
+   Job Description Clean Typography
+   Guarantees readable spacing, bold headings, styled lists, and safe links.
+   ========================================================================== */
+.job-description-content {
+  color: #334155; /* slate-700 */
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+.job-description-content p {
+  margin-bottom: 1.125rem;
+}
+
+.job-description-content p:last-child {
+  margin-bottom: 0;
+}
+
+.job-description-content h1,
+.job-description-content h2,
+.job-description-content h3,
+.job-description-content h4,
+.job-description-content h5,
+.job-description-content h6 {
+  color: #0f172a; /* slate-900 */
+  font-family: var(--font-outfit), sans-serif;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.4;
+}
+
+.job-description-content h1 { font-size: 1.25rem; }
+.job-description-content h2 { font-size: 1.125rem; }
+.job-description-content h3 { font-size: 1.05rem; }
+.job-description-content h4,
+.job-description-content h5,
+.job-description-content h6 { font-size: 0.975rem; }
+
+.job-description-content strong,
+.job-description-content b {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.job-description-content em,
+.job-description-content i {
+  font-style: italic;
+}
+
+.job-description-content ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.125rem;
+}
+
+.job-description-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.125rem;
+}
+
+.job-description-content li {
+  margin-bottom: 0.4rem;
+  line-height: 1.6;
+  padding-left: 0.25rem;
+}
+
+.job-description-content li::marker {
+  color: #2563eb; /* blue-600 */
+}
+
+.job-description-content a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.job-description-content a:hover {
+  color: #1d4ed8;
+}
+
+.job-description-content hr {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+
+.job-description-content blockquote {
+  border-left: 3px solid #2563eb;
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+  color: #475569;
+  font-style: italic;
+}

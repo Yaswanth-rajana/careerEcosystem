@@ -72,7 +72,7 @@ export const ProjectsStep: React.FC<ProjectsStepProps> = ({ projectsList, onChan
           Projects & Code Repositories
         </h3>
         <p className="text-xs sm:text-sm text-slate-600">
-          Showcase your academic, personal, or hackathon projects. These are heavily weighted in PATHWAY.ECO job matching.
+          Showcase your academic, personal, or hackathon projects. These are heavily weighted in CONTUNITY.COM job matching.
         </p>
       </div>
 

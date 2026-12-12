@@ -208,7 +208,7 @@ function BookingDetailContent({ params }: { params: { id: string } }) {
                   });
                   const meetingLink = booking.session?.meetingUrl || 'https://meet.google.com/new';
                   const emailSubject = `Mentorship Session Joining Link — ${booking.service.title}`;
-                  const emailBody = `Hi ${booking.candidate.name},\n\nHere is your joining link for our upcoming mentorship session on PATHWAY.ECO:\n\n• Session: ${booking.service.title}\n• Scheduled Date & Time: ${formattedDate} at ${formattedTime} (${booking.timezone})\n• Meeting Link: ${meetingLink}\n\nPlease join a few minutes prior to the start time. Looking forward to speaking with you!\n\nBest regards,\nYour Mentor`;
+                  const emailBody = `Hi ${booking.candidate.name},\n\nHere is your joining link for our upcoming mentorship session on CONTUNITY.COM:\n\n• Session: ${booking.service.title}\n• Scheduled Date & Time: ${formattedDate} at ${formattedTime} (${booking.timezone})\n• Meeting Link: ${meetingLink}\n\nPlease join a few minutes prior to the start time. Looking forward to speaking with you!\n\nBest regards,\nYour Mentor`;
 
                   const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(booking.candidate.email)}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 

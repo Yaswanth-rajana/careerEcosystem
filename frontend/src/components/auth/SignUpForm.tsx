@@ -67,7 +67,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({ onSwitchMode }) => {
       {/* Header Section */}
       <div className="space-y-1.5 text-left">
         <span className="text-[11px] font-bold uppercase tracking-wider text-[#6366F1]">
-          PATHWAY.ECO
+          CONTUNITY.COM
         </span>
         <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-[#0F172A]">
           Start your journey.

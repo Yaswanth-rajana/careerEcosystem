@@ -377,7 +377,7 @@ export default function MentorApplyPage() {
                 Application Received ✓
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 tracking-tight">
-                Thank you for your interest in becoming a PATHWAY.ECO mentor.
+                Thank you for your interest in becoming a CONTUNITY.COM mentor.
               </h1>
               <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
                 We&apos;ve received your application and our team will review it. We review applicant experience, domain expertise, and mentorship offerings.
@@ -450,7 +450,7 @@ export default function MentorApplyPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 tracking-tight">
-                Apply to become a PATHWAY.ECO Mentor
+                Apply to become a CONTUNITY.COM Mentor
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
                 Share your industry experience and guide students, graduates, and professionals toward career milestones.
@@ -895,7 +895,7 @@ export default function MentorApplyPage() {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex items-start gap-3">
                 <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  PATHWAY.ECO curates fair session fee benchmarks based on domain and student cohort tiers. You will be able to customize session availability and rates after approval in your Mentor Workspace.
+                  CONTUNITY.COM curates fair session fee benchmarks based on domain and student cohort tiers. You will be able to customize session availability and rates after approval in your Mentor Workspace.
                 </p>
               </div>
             </div>
@@ -913,7 +913,7 @@ export default function MentorApplyPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Why do you want to become a PATHWAY.ECO mentor? *
+                  Why do you want to become a CONTUNITY.COM mentor? *
                 </label>
                 <textarea
                   rows={4}
