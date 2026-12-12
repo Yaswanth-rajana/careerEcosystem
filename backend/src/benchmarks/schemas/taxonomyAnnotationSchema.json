@@ -1,0 +1,2281 @@
+{
+  "": "https://pathway.eco/schemas/benchmarks/taxonomyAnnotationSchema.json",
+  "title": "StageBTaxonomyAnnotation",
+  "description": "Validation schema for Stage B job taxonomy annotations and adjudicated records, supporting both CLASSIFIED and INSUFFICIENT_EVIDENCE outcomes.",
+  "type": "object",
+  "required": [
+    "recordId",
+    "annotatorId",
+    "annotatedAt",
+    "outcome"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "description": "Unique benchmark record identifier (e.g. JOB-2026-0001).",
+      "pattern": "^JOB-[0-9]{4}-[0-9]{4}$"
+    },
+    "annotatorId": {
+      "type": "string",
+      "description": "Identifier of the reviewer or adjudicator.",
+      "minLength": 1
+    },
+    "annotatedAt": {
+      "type": "string",
+      "description": "ISO 8601 UTC timestamp when annotation was recorded.",
+      "format": "date-time"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "CLASSIFIED",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "primaryCategory": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "software-development",
+        "ai-machine-learning",
+        "data-analytics",
+        "cloud-computing",
+        "devops-sre",
+        "cybersecurity",
+        "networking-infrastructure",
+        "database-storage",
+        "quality-assurance-testing",
+        "mobile-development",
+        "ui-ux-design",
+        "tech-support-it-ops",
+        null
+      ]
+    },
+    "primarySpecialization": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "frontend-development",
+        "backend-development",
+        "fullstack-development",
+        "java-development",
+        "python-development",
+        "nodejs-development",
+        "dotnet-development",
+        "go-development",
+        "embedded-systems",
+        "systems-programming",
+        "machine-learning-engineering",
+        "deep-learning",
+        "genai-llm-engineering",
+        "nlp-engineering",
+        "computer-vision",
+        "mlops-engineering",
+        "ai-research",
+        "data-engineering",
+        "data-science",
+        "data-analytics-reporting",
+        "business-intelligence",
+        "big-data-engineering",
+        "data-warehousing",
+        "analytics-engineering",
+        "cloud-infrastructure",
+        "cloud-architecture",
+        "aws-cloud-engineering",
+        "azure-cloud-engineering",
+        "gcp-cloud-engineering",
+        "cloud-governance",
+        "devops-engineering",
+        "site-reliability-engineering",
+        "platform-engineering",
+        "build-release-engineering",
+        "observability-engineering",
+        "devsecops-engineering",
+        "soc-incident-response",
+        "penetration-testing",
+        "application-security",
+        "infosec-governance",
+        "identity-access-management",
+        "threat-intelligence",
+        "network-engineering",
+        "network-security",
+        "datacenter-operations",
+        "linux-systems-administration",
+        "windows-administration",
+        "virtualization-engineering",
+        "sql-database-administration",
+        "nosql-database-administration",
+        "database-reliability-engineering",
+        "enterprise-storage-engineering",
+        "backup-disaster-recovery",
+        "test-automation-sdet",
+        "manual-functional-testing",
+        "performance-testing",
+        "mobile-qa-testing",
+        "security-qa-testing",
+        "api-testing",
+        "android-development",
+        "ios-development",
+        "react-native-development",
+        "flutter-development",
+        "mobile-architecture",
+        "product-design",
+        "ui-visual-design",
+        "ux-research",
+        "design-systems",
+        "interaction-design",
+        "it-service-desk-support",
+        "application-support-engineering",
+        "it-service-management-ops",
+        "enterprise-workplace-admin",
+        "technical-solutions-support",
+        null
+      ]
+    },
+    "secondarySpecializations": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "frontend-development",
+          "backend-development",
+          "fullstack-development",
+          "java-development",
+          "python-development",
+          "nodejs-development",
+          "dotnet-development",
+          "go-development",
+          "embedded-systems",
+          "systems-programming",
+          "machine-learning-engineering",
+          "deep-learning",
+          "genai-llm-engineering",
+          "nlp-engineering",
+          "computer-vision",
+          "mlops-engineering",
+          "ai-research",
+          "data-engineering",
+          "data-science",
+          "data-analytics-reporting",
+          "business-intelligence",
+          "big-data-engineering",
+          "data-warehousing",
+          "analytics-engineering",
+          "cloud-infrastructure",
+          "cloud-architecture",
+          "aws-cloud-engineering",
+          "azure-cloud-engineering",
+          "gcp-cloud-engineering",
+          "cloud-governance",
+          "devops-engineering",
+          "site-reliability-engineering",
+          "platform-engineering",
+          "build-release-engineering",
+          "observability-engineering",
+          "devsecops-engineering",
+          "soc-incident-response",
+          "penetration-testing",
+          "application-security",
+          "infosec-governance",
+          "identity-access-management",
+          "threat-intelligence",
+          "network-engineering",
+          "network-security",
+          "datacenter-operations",
+          "linux-systems-administration",
+          "windows-administration",
+          "virtualization-engineering",
+          "sql-database-administration",
+          "nosql-database-administration",
+          "database-reliability-engineering",
+          "enterprise-storage-engineering",
+          "backup-disaster-recovery",
+          "test-automation-sdet",
+          "manual-functional-testing",
+          "performance-testing",
+          "mobile-qa-testing",
+          "security-qa-testing",
+          "api-testing",
+          "android-development",
+          "ios-development",
+          "react-native-development",
+          "flutter-development",
+          "mobile-architecture",
+          "product-design",
+          "ui-visual-design",
+          "ux-research",
+          "design-systems",
+          "interaction-design",
+          "it-service-desk-support",
+          "application-support-engineering",
+          "it-service-management-ops",
+          "enterprise-workplace-admin",
+          "technical-solutions-support"
+        ]
+      }
+    },
+    "uncertaintyLevel": {
+      "type": "string",
+      "enum": [
+        "CONFIDENT",
+        "BORDERLINE",
+        "INSUFFICIENT_EVIDENCE"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 5
+    },
+    "primaryEvidenceKeywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "secondaryEvidenceKeywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": {
+          "const": "CLASSIFIED"
+        },
+        "primaryCategory": {
+          "type": "string",
+          "enum": [
+            "software-development",
+            "ai-machine-learning",
+            "data-analytics",
+            "cloud-computing",
+            "devops-sre",
+            "cybersecurity",
+            "networking-infrastructure",
+            "database-storage",
+            "quality-assurance-testing",
+            "mobile-development",
+            "ui-ux-design",
+            "tech-support-it-ops"
+          ]
+        },
+        "primarySpecialization": {
+          "type": "string",
+          "enum": [
+            "frontend-development",
+            "backend-development",
+            "fullstack-development",
+            "java-development",
+            "python-development",
+            "nodejs-development",
+            "dotnet-development",
+            "go-development",
+            "embedded-systems",
+            "systems-programming",
+            "machine-learning-engineering",
+            "deep-learning",
+            "genai-llm-engineering",
+            "nlp-engineering",
+            "computer-vision",
+            "mlops-engineering",
+            "ai-research",
+            "data-engineering",
+            "data-science",
+            "data-analytics-reporting",
+            "business-intelligence",
+            "big-data-engineering",
+            "data-warehousing",
+            "analytics-engineering",
+            "cloud-infrastructure",
+            "cloud-architecture",
+            "aws-cloud-engineering",
+            "azure-cloud-engineering",
+            "gcp-cloud-engineering",
+            "cloud-governance",
+            "devops-engineering",
+            "site-reliability-engineering",
+            "platform-engineering",
+            "build-release-engineering",
+            "observability-engineering",
+            "devsecops-engineering",
+            "soc-incident-response",
+            "penetration-testing",
+            "application-security",
+            "infosec-governance",
+            "identity-access-management",
+            "threat-intelligence",
+            "network-engineering",
+            "network-security",
+            "datacenter-operations",
+            "linux-systems-administration",
+            "windows-administration",
+            "virtualization-engineering",
+            "sql-database-administration",
+            "nosql-database-administration",
+            "database-reliability-engineering",
+            "enterprise-storage-engineering",
+            "backup-disaster-recovery",
+            "test-automation-sdet",
+            "manual-functional-testing",
+            "performance-testing",
+            "mobile-qa-testing",
+            "security-qa-testing",
+            "api-testing",
+            "android-development",
+            "ios-development",
+            "react-native-development",
+            "flutter-development",
+            "mobile-architecture",
+            "product-design",
+            "ui-visual-design",
+            "ux-research",
+            "design-systems",
+            "interaction-design",
+            "it-service-desk-support",
+            "application-support-engineering",
+            "it-service-management-ops",
+            "enterprise-workplace-admin",
+            "technical-solutions-support"
+          ]
+        },
+        "secondarySpecializations": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "frontend-development",
+              "backend-development",
+              "fullstack-development",
+              "java-development",
+              "python-development",
+              "nodejs-development",
+              "dotnet-development",
+              "go-development",
+              "embedded-systems",
+              "systems-programming",
+              "machine-learning-engineering",
+              "deep-learning",
+              "genai-llm-engineering",
+              "nlp-engineering",
+              "computer-vision",
+              "mlops-engineering",
+              "ai-research",
+              "data-engineering",
+              "data-science",
+              "data-analytics-reporting",
+              "business-intelligence",
+              "big-data-engineering",
+              "data-warehousing",
+              "analytics-engineering",
+              "cloud-infrastructure",
+              "cloud-architecture",
+              "aws-cloud-engineering",
+              "azure-cloud-engineering",
+              "gcp-cloud-engineering",
+              "cloud-governance",
+              "devops-engineering",
+              "site-reliability-engineering",
+              "platform-engineering",
+              "build-release-engineering",
+              "observability-engineering",
+              "devsecops-engineering",
+              "soc-incident-response",
+              "penetration-testing",
+              "application-security",
+              "infosec-governance",
+              "identity-access-management",
+              "threat-intelligence",
+              "network-engineering",
+              "network-security",
+              "datacenter-operations",
+              "linux-systems-administration",
+              "windows-administration",
+              "virtualization-engineering",
+              "sql-database-administration",
+              "nosql-database-administration",
+              "database-reliability-engineering",
+              "enterprise-storage-engineering",
+              "backup-disaster-recovery",
+              "test-automation-sdet",
+              "manual-functional-testing",
+              "performance-testing",
+              "mobile-qa-testing",
+              "security-qa-testing",
+              "api-testing",
+              "android-development",
+              "ios-development",
+              "react-native-development",
+              "flutter-development",
+              "mobile-architecture",
+              "product-design",
+              "ui-visual-design",
+              "ux-research",
+              "design-systems",
+              "interaction-design",
+              "it-service-desk-support",
+              "application-support-engineering",
+              "it-service-management-ops",
+              "enterprise-workplace-admin",
+              "technical-solutions-support"
+            ]
+          }
+        },
+        "uncertaintyLevel": {
+          "type": "string",
+          "enum": [
+            "CONFIDENT",
+            "BORDERLINE"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 5
+        },
+        "primaryEvidenceKeywords": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "secondaryEvidenceKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "outcome",
+        "primaryCategory",
+        "primarySpecialization",
+        "secondarySpecializations",
+        "uncertaintyLevel",
+        "rationale",
+        "primaryEvidenceKeywords"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "software-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "frontend-development",
+                  "backend-development",
+                  "fullstack-development",
+                  "java-development",
+                  "python-development",
+                  "nodejs-development",
+                  "dotnet-development",
+                  "go-development",
+                  "embedded-systems",
+                  "systems-programming"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "ai-machine-learning"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "machine-learning-engineering",
+                  "deep-learning",
+                  "genai-llm-engineering",
+                  "nlp-engineering",
+                  "computer-vision",
+                  "mlops-engineering",
+                  "ai-research"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "data-analytics"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "data-engineering",
+                  "data-science",
+                  "data-analytics-reporting",
+                  "business-intelligence",
+                  "big-data-engineering",
+                  "data-warehousing",
+                  "analytics-engineering"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "cloud-computing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "cloud-infrastructure",
+                  "cloud-architecture",
+                  "aws-cloud-engineering",
+                  "azure-cloud-engineering",
+                  "gcp-cloud-engineering",
+                  "cloud-governance"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "devops-sre"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "devops-engineering",
+                  "site-reliability-engineering",
+                  "platform-engineering",
+                  "build-release-engineering",
+                  "observability-engineering",
+                  "devsecops-engineering"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "cybersecurity"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "soc-incident-response",
+                  "penetration-testing",
+                  "application-security",
+                  "infosec-governance",
+                  "identity-access-management",
+                  "threat-intelligence"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "networking-infrastructure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "network-engineering",
+                  "network-security",
+                  "datacenter-operations",
+                  "linux-systems-administration",
+                  "windows-administration",
+                  "virtualization-engineering"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "database-storage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "sql-database-administration",
+                  "nosql-database-administration",
+                  "database-reliability-engineering",
+                  "enterprise-storage-engineering",
+                  "backup-disaster-recovery"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "quality-assurance-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "test-automation-sdet",
+                  "manual-functional-testing",
+                  "performance-testing",
+                  "mobile-qa-testing",
+                  "security-qa-testing",
+                  "api-testing"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "mobile-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "android-development",
+                  "ios-development",
+                  "react-native-development",
+                  "flutter-development",
+                  "mobile-architecture"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "ui-ux-design"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "product-design",
+                  "ui-visual-design",
+                  "ux-research",
+                  "design-systems",
+                  "interaction-design"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primaryCategory": {
+                "const": "tech-support-it-ops"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "primarySpecialization": {
+                "enum": [
+                  "it-service-desk-support",
+                  "application-support-engineering",
+                  "it-service-management-ops",
+                  "enterprise-workplace-admin",
+                  "technical-solutions-support"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "frontend-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "frontend-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "backend-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "backend-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "fullstack-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "fullstack-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "java-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "java-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "python-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "python-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "nodejs-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "nodejs-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "dotnet-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "dotnet-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "go-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "go-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "embedded-systems"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "embedded-systems"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "systems-programming"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "systems-programming"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "machine-learning-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "machine-learning-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "deep-learning"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "deep-learning"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "genai-llm-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "genai-llm-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "nlp-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "nlp-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "computer-vision"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "computer-vision"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "mlops-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "mlops-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "ai-research"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "ai-research"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "data-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "data-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "data-science"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "data-science"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "data-analytics-reporting"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "data-analytics-reporting"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "business-intelligence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "business-intelligence"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "big-data-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "big-data-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "data-warehousing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "data-warehousing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "analytics-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "analytics-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "cloud-infrastructure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "cloud-infrastructure"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "cloud-architecture"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "cloud-architecture"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "aws-cloud-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "aws-cloud-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "azure-cloud-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "azure-cloud-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "gcp-cloud-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "gcp-cloud-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "cloud-governance"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "cloud-governance"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "devops-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "devops-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "site-reliability-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "site-reliability-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "platform-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "platform-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "build-release-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "build-release-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "observability-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "observability-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "devsecops-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "devsecops-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "soc-incident-response"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "soc-incident-response"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "penetration-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "penetration-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "application-security"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "application-security"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "infosec-governance"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "infosec-governance"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "identity-access-management"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "identity-access-management"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "threat-intelligence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "threat-intelligence"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "network-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "network-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "network-security"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "network-security"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "datacenter-operations"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "datacenter-operations"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "linux-systems-administration"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "linux-systems-administration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "windows-administration"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "windows-administration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "virtualization-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "virtualization-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "sql-database-administration"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "sql-database-administration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "nosql-database-administration"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "nosql-database-administration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "database-reliability-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "database-reliability-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "enterprise-storage-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "enterprise-storage-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "backup-disaster-recovery"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "backup-disaster-recovery"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "test-automation-sdet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "test-automation-sdet"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "manual-functional-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "manual-functional-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "performance-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "performance-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "mobile-qa-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "mobile-qa-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "security-qa-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "security-qa-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "api-testing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "api-testing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "android-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "android-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "ios-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "ios-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "react-native-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "react-native-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "flutter-development"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "flutter-development"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "mobile-architecture"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "mobile-architecture"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "product-design"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "product-design"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "ui-visual-design"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "ui-visual-design"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "ux-research"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "ux-research"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "design-systems"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "design-systems"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "interaction-design"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "interaction-design"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "it-service-desk-support"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "it-service-desk-support"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "application-support-engineering"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "application-support-engineering"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "it-service-management-ops"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "it-service-management-ops"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "enterprise-workplace-admin"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "enterprise-workplace-admin"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "primarySpecialization": {
+                "const": "technical-solutions-support"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "secondarySpecializations": {
+                "not": {
+                  "contains": {
+                    "const": "technical-solutions-support"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "INSUFFICIENT_EVIDENCE"
+        },
+        "primaryCategory": {
+          "type": "null"
+        },
+        "primarySpecialization": {
+          "type": "null"
+        },
+        "secondarySpecializations": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "uncertaintyLevel": {
+          "const": "INSUFFICIENT_EVIDENCE"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 5
+        },
+        "primaryEvidenceKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "secondaryEvidenceKeywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "outcome",
+        "primaryCategory",
+        "primarySpecialization",
+        "secondarySpecializations",
+        "uncertaintyLevel",
+        "rationale"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

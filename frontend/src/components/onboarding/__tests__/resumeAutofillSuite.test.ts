@@ -168,7 +168,7 @@ function makeCompleteParsedResume(): ParsedResumeData {
 
 async function runAllTests() {
   console.log('========================================================================');
-  console.log('  PATHWAY.ECO — Resume-Based Onboarding Autofill Test Suite');
+  console.log('  CONTUNITY.COM — Resume-Based Onboarding Autofill Test Suite');
   console.log('========================================================================\n');
 
   // Scenario 1: Upload a PDF containing complete candidate information

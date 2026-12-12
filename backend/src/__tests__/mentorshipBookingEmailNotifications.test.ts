@@ -175,8 +175,8 @@ async function runMentorshipBookingEmailNotificationTests() {
 
     assert(!!studentConfirmEmail, 'Student received booking confirmation email');
     assert(
-      studentConfirmEmail?.subject === `PATHWAY.ECO | Mentorship Session Confirmed — ${mentorName}`,
-      'Student subject matches: PATHWAY.ECO | Mentorship Session Confirmed — [Mentor Name]'
+      studentConfirmEmail?.subject === `CONTUNITY.COM | Mentorship Session Confirmed — ${mentorName}`,
+      'Student subject matches: CONTUNITY.COM | Mentorship Session Confirmed — [Mentor Name]'
     );
     const escapedServiceTitle = escapeHtml(service60.title);
     assert(
@@ -192,8 +192,8 @@ async function runMentorshipBookingEmailNotificationTests() {
 
     assert(!!mentorConfirmEmail, 'Mentor received new booking notification email');
     assert(
-      mentorConfirmEmail?.subject === `PATHWAY.ECO | New Mentorship Booking — ${studentName}`,
-      'Mentor subject matches: PATHWAY.ECO | New Mentorship Booking — [Student Name]'
+      mentorConfirmEmail?.subject === `CONTUNITY.COM | New Mentorship Booking — ${studentName}`,
+      'Mentor subject matches: CONTUNITY.COM | New Mentorship Booking — [Student Name]'
     );
     assert(
       mentorConfirmEmail?.htmlBody?.includes(studentName) &&
@@ -250,8 +250,8 @@ async function runMentorshipBookingEmailNotificationTests() {
     const mentorReschedEmail = mockProvider.sentEmails[0];
     assert(mentorReschedEmail?.to === mentorEmail, 'Reschedule request email delivered to mentor');
     assert(
-      mentorReschedEmail?.subject === `PATHWAY.ECO | Reschedule Request — ${studentName}`,
-      'Reschedule request subject matches: PATHWAY.ECO | Reschedule Request — [Student Name]'
+      mentorReschedEmail?.subject === `CONTUNITY.COM | Reschedule Request — ${studentName}`,
+      'Reschedule request subject matches: CONTUNITY.COM | Reschedule Request — [Student Name]'
     );
     assert(
       mentorReschedEmail?.htmlBody?.includes(studentRescheduleNote),
@@ -310,8 +310,8 @@ async function runMentorshipBookingEmailNotificationTests() {
     const studentApprovedEmail = mockProvider.sentEmails[0];
     assert(studentApprovedEmail?.to === studentEmail, 'Reschedule approval delivered to student');
     assert(
-      studentApprovedEmail?.subject === `PATHWAY.ECO | Reschedule Confirmed — ${mentorName}`,
-      'Subject matches: PATHWAY.ECO | Reschedule Confirmed — [Mentor Name]'
+      studentApprovedEmail?.subject === `CONTUNITY.COM | Reschedule Confirmed — ${mentorName}`,
+      'Subject matches: CONTUNITY.COM | Reschedule Confirmed — [Mentor Name]'
     );
     assert(
       studentApprovedEmail?.htmlBody?.includes(mentorName) &&
@@ -357,8 +357,8 @@ async function runMentorshipBookingEmailNotificationTests() {
     const studentRejectionEmail = mockProvider.sentEmails[0];
     assert(studentRejectionEmail?.to === studentEmail, 'Rejection email sent to student');
     assert(
-      studentRejectionEmail?.subject === `PATHWAY.ECO | Reschedule Request Declined — ${mentorName}`,
-      'Subject matches: PATHWAY.ECO | Reschedule Request Declined — [Mentor Name]'
+      studentRejectionEmail?.subject === `CONTUNITY.COM | Reschedule Request Declined — ${mentorName}`,
+      'Subject matches: CONTUNITY.COM | Reschedule Request Declined — [Mentor Name]'
     );
     assert(
       studentRejectionEmail?.htmlBody?.includes(rejectionReason),
@@ -391,8 +391,8 @@ async function runMentorshipBookingEmailNotificationTests() {
     const studentCancelledEmail = mockProvider.sentEmails[0];
     assert(studentCancelledEmail?.to === studentEmail, 'Cancellation email delivered to student');
     assert(
-      studentCancelledEmail?.subject === `PATHWAY.ECO | Session Cancellation — ${mentorName}`,
-      'Subject matches: PATHWAY.ECO | Session Cancellation — [Mentor Name]'
+      studentCancelledEmail?.subject === `CONTUNITY.COM | Session Cancellation — ${mentorName}`,
+      'Subject matches: CONTUNITY.COM | Session Cancellation — [Mentor Name]'
     );
     assert(
       studentCancelledEmail?.htmlBody?.includes(mentorCancelReason),
@@ -433,8 +433,8 @@ async function runMentorshipBookingEmailNotificationTests() {
     const mentorCancelledEmail = mockProvider.sentEmails[0];
     assert(mentorCancelledEmail?.to === mentorEmail, 'Cancellation email delivered to mentor');
     assert(
-      mentorCancelledEmail?.subject === `PATHWAY.ECO | Booking Cancelled by Student — ${studentName}`,
-      'Subject matches: PATHWAY.ECO | Booking Cancelled by Student — [Student Name]'
+      mentorCancelledEmail?.subject === `CONTUNITY.COM | Booking Cancelled by Student — ${studentName}`,
+      'Subject matches: CONTUNITY.COM | Booking Cancelled by Student — [Student Name]'
     );
     assert(
       mentorCancelledEmail?.htmlBody?.includes(studentCancelReason),

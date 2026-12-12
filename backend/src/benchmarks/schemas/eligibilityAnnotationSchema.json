@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pathway.eco/schemas/benchmarks/eligibilityAnnotationSchema.json",
+  "title": "StageAEligibilityAnnotation",
+  "description": "Validation schema for Stage A job eligibility annotations and adjudicated records, strictly separating the 4 approved exclusion reason codes from human review rationale.",
+  "type": "object",
+  "required": [
+    "recordId",
+    "annotatorId",
+    "annotatedAt",
+    "outcome"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "description": "Unique benchmark record identifier (e.g. JOB-2026-0001, CTRL-2026-0001).",
+      "pattern": "^(JOB|CTRL)-[0-9]{4}-[0-9]{4}$"
+    },
+    "annotatorId": {
+      "type": "string",
+      "description": "Identifier of the reviewer or adjudicator.",
+      "minLength": 1
+    },
+    "annotatedAt": {
+      "type": "string",
+      "description": "ISO 8601 UTC timestamp when annotation was recorded.",
+      "format": "date-time"
+    },
+    "outcome": {
+      "type": "string",
+      "description": "Eligibility screening outcome.",
+      "enum": [
+        "ELIGIBLE",
+        "INELIGIBLE",
+        "NEEDS_HUMAN_REVIEW"
+      ]
+    },
+    "exclusionReason": {
+      "type": ["string", "null"],
+      "description": "Approved exclusion reason code (strictly for INELIGIBLE records). Exactly 4 approved codes.",
+      "enum": [
+        "NON_TECHNICAL",
+        "FOREIGN_LOCATION",
+        "REMOTE_EXCLUDES_INDIA",
+        "GOV_PSU_RECRUITMENT",
+        null
+      ]
+    },
+    "exclusionDetails": {
+      "type": "string",
+      "description": "Optional human notes describing the specific exclusion finding."
+    },
+    "reviewReason": {
+      "type": ["string", "null"],
+      "description": "Structured human review reason category (strictly for NEEDS_HUMAN_REVIEW records).",
+      "enum": [
+        "AMBIGUOUS_LOCATION",
+        "AMBIGUOUS_EMPLOYER",
+        "CONFLICTING_GEOGRAPHY",
+        "INSUFFICIENT_METADATA",
+        null
+      ]
+    },
+    "reviewRationale": {
+      "type": "string",
+      "description": "Mandatory human rationale explaining why the record requires human review rather than automatic exclusion.",
+      "minLength": 5
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional reviewer notes or context."
+    }
+  },
+  "oneOf": [
+    {
+      "description": "ELIGIBLE records: exclusionReason and reviewReason must be null or absent.",
+      "properties": {
+        "outcome": { "const": "ELIGIBLE" },
+        "exclusionReason": { "type": "null" },
+        "reviewReason": { "type": "null" }
+      }
+    },
+    {
+      "description": "INELIGIBLE records: require an approved exclusion reason code (one of 4 approved codes); reviewReason must be null or absent.",
+      "properties": {
+        "outcome": { "const": "INELIGIBLE" },
+        "exclusionReason": {
+          "type": "string",
+          "enum": [
+            "NON_TECHNICAL",
+            "FOREIGN_LOCATION",
+            "REMOTE_EXCLUDES_INDIA",
+            "GOV_PSU_RECRUITMENT"
+          ]
+        },
+        "reviewReason": { "type": "null" }
+      },
+      "required": ["exclusionReason"]
+    },
+    {
+      "description": "NEEDS_HUMAN_REVIEW records: require reviewReason and reviewRationale; exclusionReason must be null or absent.",
+      "properties": {
+        "outcome": { "const": "NEEDS_HUMAN_REVIEW" },
+        "exclusionReason": { "type": "null" },
+        "reviewReason": {
+          "type": "string",
+          "enum": [
+            "AMBIGUOUS_LOCATION",
+            "AMBIGUOUS_EMPLOYER",
+            "CONFLICTING_GEOGRAPHY",
+            "INSUFFICIENT_METADATA"
+          ]
+        },
+        "reviewRationale": { "type": "string", "minLength": 5 }
+      },
+      "required": ["reviewReason", "reviewRationale"]
+    }
+  ],
+  "additionalProperties": false
+}

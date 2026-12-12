@@ -60,8 +60,8 @@ describe('Mandatory Candidate Onboarding Unit & Integration Tests', () => {
     it('validates Step 1 Personal Info correctly', () => {
       const valid = Step1AboutYouSchema.safeParse({
         name: 'Alex Morgan',
-        phone: '+1 (555) 019-2834',
-        location: 'San Francisco, CA',
+        phone: '+91 98765 43210',
+        location: 'Bengaluru, Karnataka',
         candidateType: 'STUDENT',
       });
       expect(valid.success).toBe(true);
@@ -102,8 +102,8 @@ describe('Mandatory Candidate Onboarding Unit & Integration Tests', () => {
       const fullPayload = {
         aboutYou: {
           name: 'Alex Morgan',
-          phone: '+1 (555) 019-2834',
-          location: 'London, UK',
+          phone: '+91 98765 43210',
+          location: 'Bengaluru, Karnataka',
           candidateType: 'STUDENT',
         },
         education: [

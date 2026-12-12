@@ -1,5 +1,5 @@
 /**
- * PATHWAY.ECO — Phase 13 P1 Security Remediation Automated Verification Suite
+ * CONTUNITY.COM — Phase 13 P1 Security Remediation Automated Verification Suite
  *
  * Verifies non-destructively:
  * Priority 1: Registration role restriction & escalation prevention.
@@ -33,7 +33,7 @@ const { hashPassword, comparePassword } = require('../auth/security');
 
 async function runP1Tests() {
   console.log('\n========================================================================');
-  console.log('🧪 PATHWAY.ECO Phase 13 P1 Account Security & Remediation Test Suite');
+  console.log('🧪 CONTUNITY.COM Phase 13 P1 Account Security & Remediation Test Suite');
   console.log('========================================================================\n');
 
   let passed = 0;
@@ -357,6 +357,7 @@ async function runP1Tests() {
       passwordHash,
       googleId: null,
       role: 'CANDIDATE',
+      status: 'ACTIVE',
       isOnboarded: false,
     });
 
@@ -400,6 +401,7 @@ async function runP1Tests() {
         email: 'victim@gmail.com',
         name: 'Victim User',
         role: 'CANDIDATE',
+        status: 'ACTIVE',
         googleId: opts.data.googleId,
         isOnboarded: false,
         passwordHash, // passwordHash preserved!
@@ -426,6 +428,7 @@ async function runP1Tests() {
           email: 'victim@gmail.com',
           name: 'Victim User',
           role: 'CANDIDATE',
+          status: 'ACTIVE',
           googleId: 'google_sub_victim',
           isOnboarded: false,
         };
@@ -446,6 +449,7 @@ async function runP1Tests() {
     db.user.findUnique = async () => ({
       id: 'existing_linked_id',
       email: 'user@example.com',
+      status: 'ACTIVE',
       googleId: 'original_google_id_111',
     });
 

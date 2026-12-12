@@ -189,8 +189,12 @@ async function runJobApplicationResumeFlowTests() {
       assert(false, '1. Valid PDF file signature accepted');
     }
 
-    // 2. Valid DOCX buffer (starts with PK\x03\x04)
-    const validDocxBuffer = Buffer.from([0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00]);
+    // 2. Valid DOCX buffer (starts with PK\x03\x04 and meets minimum OOXML container length)
+    const validDocxBuffer = Buffer.concat([
+      Buffer.from([0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00]),
+      Buffer.from('[Content_Types].xml word/document.xml'),
+      Buffer.alloc(128, 0),
+    ]);
     const validDocxExt = FileValidationService.getExtension('Alex_Johnson_CV.docx');
     assert(validDocxExt === 'docx', '2. Correctly extracts DOCX extension');
     try {

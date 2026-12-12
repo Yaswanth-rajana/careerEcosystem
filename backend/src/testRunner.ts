@@ -92,8 +92,8 @@ async function runTests() {
   const fullPayload = FullOnboardingPayloadSchema.safeParse({
     aboutYou: {
       name: 'Alex Morgan',
-      phone: '+1 (555) 019-2834',
-      location: 'London, UK',
+      phone: '+91 98765 43210',
+      location: 'Bengaluru, Karnataka',
       candidateType: 'STUDENT',
     },
     education: [

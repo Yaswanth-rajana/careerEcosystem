@@ -82,13 +82,13 @@ async function runRecruiterTeamInvitationEmailTests() {
     });
 
     assert(
-      rendered.subject === 'Invitation to join Acme Corporation on PATHWAY.ECO',
-      'Subject matches "Invitation to join Acme Corporation on PATHWAY.ECO"'
+      rendered.subject === 'Invitation to join Acme Corporation on CONTUNITY.COM',
+      'Subject matches "Invitation to join Acme Corporation on CONTUNITY.COM"'
     );
     assert(
-      rendered.html.includes("You&#039;re invited to join Acme Corporation on PATHWAY.ECO") ||
-      rendered.html.includes("You're invited to join Acme Corporation on PATHWAY.ECO"),
-      'Heading is "You\'re invited to join {{companyName}} on PATHWAY.ECO"'
+      rendered.html.includes("You&#039;re invited to join Acme Corporation on CONTUNITY.COM") ||
+      rendered.html.includes("You're invited to join Acme Corporation on CONTUNITY.COM"),
+      'Heading is "You\'re invited to join {{companyName}} on CONTUNITY.COM"'
     );
     assert(
       !rendered.html.includes("font-family: monospace") &&
@@ -106,7 +106,7 @@ async function runRecruiterTeamInvitationEmailTests() {
       rendered.html.includes('This invitation link expires in 7 days'),
       'Notice specifies "This invitation link expires in 7 days"'
     );
-    assert(rendered.html.includes('The PATHWAY.ECO Team'), 'Sign-off is "The PATHWAY.ECO Team"');
+    assert(rendered.html.includes('The CONTUNITY.COM Team'), 'Sign-off is "The CONTUNITY.COM Team"');
     assert(rendered.html.includes('Discover. Learn. Grow. Get Hired.'), 'Footer contains "Discover. Learn. Grow. Get Hired."');
     assert(
       rendered.html.includes('This is an automated email. Please do not reply directly to this message.'),
@@ -131,7 +131,7 @@ async function runRecruiterTeamInvitationEmailTests() {
     assert(rendered.text.includes('Interview Coordinator'), 'Plain text contains friendly role name');
     assert(rendered.text.includes(acceptUrl), 'Plain text contains acceptance link');
     assert(rendered.text.includes('This invitation link expires in 7 days'), 'Plain text contains 7-day expiry notice');
-    assert(rendered.text.includes('The PATHWAY.ECO Team'), 'Plain text contains team sign-off');
+    assert(rendered.text.includes('The CONTUNITY.COM Team'), 'Plain text contains team sign-off');
 
     console.log('\n--- 7. Testing Fallback Greeting When Name Is Missing ---');
     const namelessRender = renderRecruiterTeamInvitationEmail({
