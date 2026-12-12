@@ -1,6 +1,8 @@
 import { db } from '../db/client';
 import { JobCardDTO, formatSalary, ApplicationStatus } from '../types/jobs';
 import { JobExpirationService } from './jobExpirationService';
+import { JobSearchService } from './jobSearchService';
+import { CareerDirectionClassifier } from './jobs/careerDirectionClassifier';
 
 export class JobMatchingService {
   /**
@@ -43,38 +45,89 @@ export class JobMatchingService {
     const preferredWorkMode = profile.jobPreference?.workEnvironment?.toLowerCase();
     const preferredLocation = profile.jobPreference?.preferredLocation?.toLowerCase().trim();
 
-    // 2. Fetch active published jobs strictly within the 30-day window
-    const expirationThreshold = JobExpirationService.getExpirationThreshold();
-    const activeJobs = await db.job.findMany({
-      where: {
-        status: 'PUBLISHED',
-        publishedAt: { gt: expirationThreshold },
-      },
-      select: {
-        id: true,
-        title: true,
-        company: true,
-        companyLogo: true,
-        location: true,
-        workMode: true,
-        employmentType: true,
-        experienceLevel: true,
-        skills: true,
-        salaryMin: true,
-        salaryMax: true,
-        salaryCurrency: true,
-        salaryPeriod: true,
-        publishedAt: true,
-        expiresAt: true,
-        createdAt: true,
-        status: true,
-        jobVerified: true,
-        companyVerified: true,
-        featured: true,
-      },
-      take: 60, // Candidate pool for deterministic scoring
-      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-    });
+    // 2. Fetch active published jobs using canonical discovery eligibility filter.
+    // Pre-filter a preference-matched pool so relevant older listings are not missed,
+    // and union with the latest active pool for fallback diversity.
+    const now = new Date();
+    const baseWhere = JobSearchService.buildActiveDiscoveryWhere(now);
+    const matchingSelect = {
+      id: true,
+      title: true,
+      company: true,
+      companyLogo: true,
+      location: true,
+      workMode: true,
+      employmentType: true,
+      experienceLevel: true,
+      skills: true,
+      salaryMin: true,
+      salaryMax: true,
+      salaryCurrency: true,
+      salaryPeriod: true,
+      publishedAt: true,
+      expiresAt: true,
+      createdAt: true,
+      status: true,
+      jobVerified: true,
+      companyVerified: true,
+      featured: true,
+      source: true,
+      externalId: true,
+      applyUrl: true,
+      careerDirection: true,
+      city: true,
+      state: true,
+      country: true,
+      isRemoteIndia: true,
+    };
+
+    const preferenceOr: any[] = [];
+    if (targetRole) {
+      const roleTokens = targetRole
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length >= 3)
+        .slice(0, 4);
+      for (const token of roleTokens) {
+        preferenceOr.push({ title: { contains: token, mode: 'insensitive' } });
+      }
+    }
+    if (profile.userSkills.length > 0) {
+      const rawSkillNames = profile.userSkills
+        .map((us) => us.skill.name.trim())
+        .filter(Boolean)
+        .slice(0, 10);
+      if (rawSkillNames.length > 0) {
+        preferenceOr.push({ skills: { hasSome: rawSkillNames } });
+      }
+    }
+    if (preferredLocation) {
+      preferenceOr.push({ location: { contains: preferredLocation, mode: 'insensitive' } });
+    }
+
+    const [preferredPool, recentPool] = await Promise.all([
+      preferenceOr.length > 0
+        ? db.job.findMany({
+            where: { AND: [baseWhere, { OR: preferenceOr }] },
+            select: matchingSelect,
+            take: 150,
+            orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+          })
+        : Promise.resolve([]),
+      db.job.findMany({
+        where: baseWhere,
+        select: matchingSelect,
+        take: 100,
+        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+      }),
+    ]);
+
+    const mergedById = new Map<string, (typeof recentPool)[number]>();
+    for (const job of preferredPool) mergedById.set(job.id, job);
+    for (const job of recentPool) {
+      if (!mergedById.has(job.id)) mergedById.set(job.id, job);
+    }
+    const activeJobs = Array.from(mergedById.values());
 
     if (activeJobs.length === 0) {
       return [];
@@ -182,11 +235,15 @@ export class JobMatchingService {
         featured: job.featured,
         status: job.status,
         isExpired: false,
-        expiresAt: job.expiresAt
-          ? job.expiresAt.toISOString()
-          : job.publishedAt
-          ? JobExpirationService.calculateExpiresAt(job.publishedAt).toISOString()
-          : null,
+        expiresAt: job.expiresAt ? job.expiresAt.toISOString() : null,
+        source: job.source || 'DIRECT',
+        externalId: job.externalId || null,
+        applyUrl: job.applyUrl || null,
+        careerDirection: job.careerDirection ? CareerDirectionClassifier.toDisplayTitle(job.careerDirection) : null,
+        city: job.city || null,
+        state: job.state || null,
+        country: job.country || null,
+        isRemoteIndia: job.isRemoteIndia || false,
         matchReason: reason,
       };
     });
@@ -199,12 +256,9 @@ export class JobMatchingService {
     limit: number,
     userId?: string | null
   ): Promise<JobCardDTO[]> {
-    const expirationThreshold = JobExpirationService.getExpirationThreshold();
+    const now = new Date();
     const rawJobs = await db.job.findMany({
-      where: {
-        status: 'PUBLISHED',
-        publishedAt: { gt: expirationThreshold },
-      },
+      where: JobSearchService.buildActiveDiscoveryWhere(now),
       select: {
         id: true,
         title: true,
@@ -226,6 +280,14 @@ export class JobMatchingService {
         jobVerified: true,
         companyVerified: true,
         featured: true,
+        source: true,
+        externalId: true,
+        applyUrl: true,
+        careerDirection: true,
+        city: true,
+        state: true,
+        country: true,
+        isRemoteIndia: true,
       },
       orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
       take: limit,
@@ -284,11 +346,15 @@ export class JobMatchingService {
         featured: job.featured,
         status: job.status,
         isExpired: false,
-        expiresAt: job.expiresAt
-          ? job.expiresAt.toISOString()
-          : job.publishedAt
-          ? JobExpirationService.calculateExpiresAt(job.publishedAt).toISOString()
-          : null,
+        expiresAt: job.expiresAt ? job.expiresAt.toISOString() : null,
+        source: job.source || 'DIRECT',
+        externalId: job.externalId || null,
+        applyUrl: job.applyUrl || null,
+        careerDirection: job.careerDirection ? CareerDirectionClassifier.toDisplayTitle(job.careerDirection) : null,
+        city: job.city || null,
+        state: job.state || null,
+        country: job.country || null,
+        isRemoteIndia: job.isRemoteIndia || false,
         matchReason: job.featured ? 'Featured Opportunity' : 'Recently Posted',
       };
     });

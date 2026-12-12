@@ -18,6 +18,8 @@ export class JobsApiClient {
 
     if (params.q) searchParams.set('q', params.q);
     if (params.location) searchParams.set('location', params.location);
+    if (params.category) searchParams.set('category', params.category);
+    if (params.specialization) searchParams.set('specialization', params.specialization);
     if (params.postedWithin) searchParams.set('postedWithin', params.postedWithin);
     if (params.sort) searchParams.set('sort', params.sort);
     if (params.page) searchParams.set('page', params.page.toString());
@@ -45,6 +47,25 @@ export class JobsApiClient {
       if (arr.length > 0) searchParams.set('skills', arr.join(','));
     }
 
+    if (params.careerDirection) {
+      const arr = Array.isArray(params.careerDirection) ? params.careerDirection : [params.careerDirection];
+      if (arr.length > 0) searchParams.set('careerDirection', arr.join(','));
+    }
+
+    if (params.city) {
+      const arr = Array.isArray(params.city) ? params.city : [params.city];
+      if (arr.length > 0) searchParams.set('city', arr.join(','));
+    }
+
+    if (params.state) {
+      const arr = Array.isArray(params.state) ? params.state : [params.state];
+      if (arr.length > 0) searchParams.set('state', arr.join(','));
+    }
+
+    if (params.isRemoteIndia !== undefined) {
+      searchParams.set('isRemoteIndia', String(params.isRemoteIndia));
+    }
+
     const res = await fetch(`/api/jobs?${searchParams.toString()}`, {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
@@ -64,7 +85,8 @@ export class JobsApiClient {
       totalPages: data.totalPages || 1,
       hasNextPage: Boolean(data.hasNextPage),
       hasPrevPage: Boolean(data.hasPrevPage),
-    };
+      lastSyncedAt: data.lastSyncedAt || null,
+    } as PaginatedResult<JobCardDTO> & { lastSyncedAt?: string | null };
   }
 
   /**
@@ -136,7 +158,12 @@ export class JobsApiClient {
 
     const data = await res.json();
     if (!res.ok || !data.success) {
-      throw new Error(data.error || 'Failed to submit application');
+      const error: any = new Error(data.error || 'Failed to submit application');
+      error.code = data.code;
+      error.source = data.source;
+      error.applyUrl = data.applyUrl;
+      error.statusCode = res.status;
+      throw error;
     }
 
     return data.application;

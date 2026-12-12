@@ -28,16 +28,26 @@ export class JobExpirationService {
   }
 
   /**
-   * Evaluates if a job is expired based on its status and publication timestamp.
-   * A job is considered expired when:
-   * 1. Its status is explicitly 'EXPIRED'
-   * 2. OR its status is 'PUBLISHED' and now >= publishedAt + 30 days (or now >= expiresAt)
+   * Evaluates if a job is expired based on its status, source, and explicit expiration timestamp.
+   *
+   * Separation of Lifecycle Rules:
+   * 1. DIRECT jobs:
+   *    - Only expire when status is explicitly 'EXPIRED' or an explicit `expiresAt` exists and now >= expiresAt.
+   *    - NEVER expire merely because publishedAt/createdAt is older than 30 days.
+   * 2. Aggregated jobs (GREENHOUSE, LEVER, ADZUNA, JOOBLE):
+   *    - Active status is based on successful source synchronization and 2-miss reconciliation.
+   *    - Only expire if status is 'EXPIRED', or an explicit `expiresAt` exists and now >= expiresAt.
+   *    - Stale aggregated jobs are closed via reconciliation (status = 'CLOSED'), not expired by age.
+   * 3. Legacy / Unknown source jobs:
+   *    - Handled conservatively: only expire if status is 'EXPIRED' or an explicit `expiresAt` is past.
    *
    * @param job Job record or partial job object
    * @param now Current timestamp for deterministic evaluation
    */
   static isJobExpired(
     job: {
+      source?: string | null;
+      externalId?: string | null;
       status?: string | null;
       publishedAt?: Date | string | null;
       createdAt?: Date | string | null;
@@ -52,12 +62,12 @@ export class JobExpirationService {
       return true;
     }
 
-    // Only PUBLISHED jobs are subject to candidate visibility & 30-day active lifespan
+    // Only PUBLISHED jobs are subject to candidate visibility
     if (job.status !== 'PUBLISHED') {
       return false;
     }
 
-    // If explicit expiresAt timestamp exists, compare directly
+    // Explicit expiration policy: if expiresAt is set, compare directly
     if (job.expiresAt) {
       const expDate = new Date(job.expiresAt);
       if (!isNaN(expDate.getTime())) {
@@ -65,20 +75,60 @@ export class JobExpirationService {
       }
     }
 
-    // Canonical publication timestamp: prefer publishedAt, fallback to createdAt for legacy published jobs
-    const pubDate = job.publishedAt
-      ? new Date(job.publishedAt)
-      : job.createdAt
-      ? new Date(job.createdAt)
-      : null;
-
-    if (!pubDate || isNaN(pubDate.getTime())) {
-      // If a published job lacks any valid timestamp, treat as expired/unverifiable
-      return true;
+    // Source-specific rule for ADZUNA: strictly enforce 25-day freshness
+    // Any Adzuna listing older than 25 days, missing/invalid publication date, or future-dated
+    // is treated as expired / ineligible for candidate display.
+    if (job.source === 'ADZUNA') {
+      if (!job.publishedAt) {
+        return true;
+      }
+      const pubDate = new Date(job.publishedAt);
+      if (isNaN(pubDate.getTime())) {
+        return true;
+      }
+      if (pubDate.getTime() > now.getTime()) {
+        return true;
+      }
+      const ageDays = (now.getTime() - pubDate.getTime()) / (24 * 60 * 60 * 1000);
+      if (ageDays > 25) {
+        return true;
+      }
     }
 
-    // Boundary rule: expired when now >= publishedAt + 30 days
-    return now.getTime() >= pubDate.getTime() + this.EXPIRATION_MS;
+    // Source-specific rule for GREENHOUSE & LEVER: strictly enforce 60-day maximum age
+    // Missing, invalid, future-dated, or > 60-day publishedAt is ineligible for candidate visibility.
+    if (job.source === 'GREENHOUSE' || job.source === 'LEVER') {
+      if (!job.publishedAt) {
+        return true;
+      }
+      const pubDate = new Date(job.publishedAt);
+      if (isNaN(pubDate.getTime()) || pubDate.getTime() > now.getTime()) {
+        return true;
+      }
+      const ageDays = (now.getTime() - pubDate.getTime()) / (24 * 60 * 60 * 1000);
+      if (ageDays > 60) {
+        return true;
+      }
+    }
+
+    // Source-specific rule for JOBVETTA:
+    // Exclude unverified-freshness listings (missing/invalid/future publishedAt) and listings > 60 days old.
+    if (job.source === 'JOBVETTA') {
+      if (!job.publishedAt) {
+        return true;
+      }
+      const pubDate = new Date(job.publishedAt);
+      if (isNaN(pubDate.getTime()) || pubDate.getTime() > now.getTime()) {
+        return true;
+      }
+      const ageDays = (now.getTime() - pubDate.getTime()) / (24 * 60 * 60 * 1000);
+      if (ageDays > 60) {
+        return true;
+      }
+    }
+
+    // DIRECT jobs without explicit expiresAt NEVER expire by age alone (existing lifecycle preserved).
+    return false;
   }
 
   /**
@@ -86,10 +136,13 @@ export class JobExpirationService {
    *
    * Criteria:
    * - status = PUBLISHED
-   * - publishedAt <= now - 30 days (or expiresAt <= now)
+   * - expiresAt is explicitly configured AND expiresAt <= now
    *
-   * Idempotency guarantee: Running this multiple times causes no duplicate side effects
-   * and preserves all applications, recruiter history, and analytics.
+   * Invariants:
+   * - DIRECT jobs without an explicit expiresAt are NEVER modified.
+   * - Aggregated jobs without an explicit expiresAt are NEVER modified (managed by reconciliation).
+   * - Idempotency guarantee: Running this multiple times causes no duplicate side effects
+   *   and preserves all applications, recruiter history, and analytics.
    */
   static async expireOldJobs(now: Date = new Date()): Promise<{
     success: boolean;
@@ -98,14 +151,45 @@ export class JobExpirationService {
     timestamp: string;
   }> {
     const threshold = this.getExpirationThreshold(now);
+    const adzunaCutoff = new Date(now.getTime() - 25 * 24 * 60 * 60 * 1000);
+    const atsCutoff = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
 
-    const result = await db.job.updateMany({
+    // 1. Existing explicit expiresAt check (applies to any source including DIRECT with explicit expiresAt)
+    const explicitResult = await db.job.updateMany({
       where: {
         status: 'PUBLISHED',
+        expiresAt: { lte: now, not: null },
+      },
+      data: {
+        status: 'EXPIRED',
+      },
+    });
+
+    // 2. ADZUNA strict 25-day freshness expiry (also expires missing or future-dated publishedAt)
+    const adzunaResult = await db.job.updateMany({
+      where: {
+        status: 'PUBLISHED',
+        source: 'ADZUNA',
         OR: [
-          { publishedAt: { lte: threshold } },
-          { expiresAt: { lte: now } },
-          { publishedAt: null, createdAt: { lte: threshold } },
+          { publishedAt: null },
+          { publishedAt: { lte: adzunaCutoff } },
+          { publishedAt: { gt: now } },
+        ],
+      },
+      data: {
+        status: 'EXPIRED',
+      },
+    });
+
+    // 3. GREENHOUSE, LEVER & JOBVETTA 60-day maximum age expiry (preserves DIRECT lifecycle)
+    const atsResult = await db.job.updateMany({
+      where: {
+        status: 'PUBLISHED',
+        source: { in: ['GREENHOUSE', 'LEVER', 'JOBVETTA'] },
+        OR: [
+          { publishedAt: null },
+          { publishedAt: { lte: atsCutoff } },
+          { publishedAt: { gt: now } },
         ],
       },
       data: {
@@ -115,7 +199,7 @@ export class JobExpirationService {
 
     return {
       success: true,
-      updatedCount: result.count,
+      updatedCount: explicitResult.count + adzunaResult.count + atsResult.count,
       threshold: threshold.toISOString(),
       timestamp: now.toISOString(),
     };

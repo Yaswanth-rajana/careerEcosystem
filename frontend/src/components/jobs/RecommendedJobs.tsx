@@ -1,13 +1,16 @@
 import React from 'react';
 import { JobCardDTO } from '@backend/types/jobs';
 import { JobCard } from './JobCard';
-import { Sparkles, Compass } from 'lucide-react';
+import { JobListSkeleton } from './JobListSkeleton';
+import { Sparkles, Compass, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/design-system/Button';
 
 interface Props {
   jobs: JobCardDTO[];
   isLoading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
   onSavedChange?: (jobId: string, isSaved: boolean) => void;
   className?: string;
 }
@@ -15,10 +18,33 @@ interface Props {
 export const RecommendedJobs: React.FC<Props> = ({
   jobs,
   isLoading,
+  error,
+  onRetry,
   onSavedChange,
   className,
 }) => {
-  if (!isLoading && jobs.length === 0) {
+  if (isLoading) {
+    return <JobListSkeleton count={3} />;
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white border border-red-200 rounded-2xl p-6 sm:p-8 text-center max-w-lg mx-auto shadow-xs">
+        <div className="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-3">
+          <AlertCircle className="w-5 h-5" />
+        </div>
+        <h3 className="text-base font-bold text-slate-900">Unable to load recommendations</h3>
+        <p className="text-xs sm:text-sm text-red-600 mt-1 mb-5">{error}</p>
+        {onRetry && (
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Try Again
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  if (jobs.length === 0) {
     return (
       <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 text-center max-w-lg mx-auto">
         <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">

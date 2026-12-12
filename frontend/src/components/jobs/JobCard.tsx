@@ -11,6 +11,7 @@ import {
   Building2,
   ShieldCheck,
   Check,
+  ExternalLink,
 } from 'lucide-react';
 import { Badge } from '@/components/design-system/Badge';
 import { Button } from '@/components/design-system/Button';
@@ -24,6 +25,36 @@ interface JobCardProps {
   onSavedChange?: (jobId: string, isSaved: boolean) => void;
   className?: string;
   isCompact?: boolean;
+}
+
+const ALLOWED_AGGREGATOR_DOMAINS: Record<string, string[]> = {
+  ADZUNA: ['adzuna.in', 'adzuna.com'],
+  GREENHOUSE: ['greenhouse.io'],
+  LEVER: ['lever.co'],
+  JOBVETTA: ['jobvetta.com'],
+};
+
+function isValidExternalHttpUrl(url?: string | null, source?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (process.env.NODE_ENV === 'production') {
+      if (parsed.protocol !== 'https:') return false;
+    } else {
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    }
+    const srcUpper = source ? source.toUpperCase() : '';
+    const allowed = ALLOWED_AGGREGATOR_DOMAINS[srcUpper];
+    if (allowed && allowed.length > 0) {
+      const hostname = parsed.hostname.toLowerCase();
+      return allowed.some((domain) => hostname === domain || hostname.endsWith('.' + domain));
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const JobCard: React.FC<JobCardProps> = ({
@@ -65,9 +96,11 @@ export const JobCard: React.FC<JobCardProps> = ({
     }
   };
 
-  const formatPostedDate = (dateString: string) => {
+  const formatPostedDate = (dateString?: string | null) => {
+    if (!dateString) return 'Recently';
     try {
       const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'Recently';
       const now = new Date();
       const diffMs = now.getTime() - date.getTime();
       const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
@@ -82,6 +115,18 @@ export const JobCard: React.FC<JobCardProps> = ({
       return 'Recently';
     }
   };
+
+  const isUnavailable =
+    Boolean(job.isExpired) ||
+    ['EXPIRED', 'CLOSED', 'ARCHIVED', 'DRAFT', 'PAUSED', 'PENDING_REVIEW'].includes(job.status || '');
+  const unavailableLabel =
+    job.status === 'CLOSED'
+      ? 'Closed'
+      : job.status === 'ARCHIVED'
+      ? 'Archived'
+      : job.status === 'EXPIRED' || job.isExpired
+      ? 'Expired'
+      : 'Unavailable';
 
   return (
     <div
@@ -125,12 +170,12 @@ export const JobCard: React.FC<JobCardProps> = ({
                 >
                   {job.title}
                 </Link>
-                {(job.isExpired || job.status === 'EXPIRED') && (
+                {isUnavailable && (
                   <span
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200"
-                    title="Expired Opportunity"
+                    title={`${unavailableLabel} Opportunity`}
                   >
-                    Expired
+                    {unavailableLabel}
                   </span>
                 )}
               </div>
@@ -168,8 +213,18 @@ export const JobCard: React.FC<JobCardProps> = ({
           </button>
         </div>
 
-        {/* Badges: Work Mode, Employment Type, Experience Level */}
+        {/* Badges: Career Direction, Work Mode, Employment Type, Experience Level */}
         <div className="flex items-center gap-2 flex-wrap mt-3.5">
+          {job.careerDirection && (
+            <Badge variant="brand" size="sm" className="font-semibold bg-blue-50 text-blue-700 border-blue-200">
+              {job.careerDirection}
+            </Badge>
+          )}
+          {job.isRemoteIndia && (
+            <Badge variant="neutral" size="sm" className="font-medium bg-emerald-50 text-emerald-700 border-emerald-200">
+              Remote (India)
+            </Badge>
+          )}
           {job.workMode && !job.location.toLowerCase().includes(job.workMode.toLowerCase()) && (
             <Badge variant="neutral" size="sm" className="font-medium bg-slate-100 text-slate-700">
               {job.workMode}
@@ -222,10 +277,31 @@ export const JobCard: React.FC<JobCardProps> = ({
             </span>
           ) : null}
 
-          {job.isExpired || job.status === 'EXPIRED' ? (
+          {isUnavailable ? (
             <span className="inline-flex items-center text-xs font-semibold text-slate-400 py-1.5 px-3 bg-slate-100 border border-slate-200 rounded-lg cursor-not-allowed">
-              Expired
+              {unavailableLabel}
             </span>
+          ) : job.source && job.source !== 'DIRECT' && isValidExternalHttpUrl(job.applyUrl, job.source) && job.applyUrl ? (
+            <div className="flex items-center gap-2">
+              <Link href={`/jobs/${job.id}`}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs font-semibold hover:border-slate-400 py-1.5 px-2.5 text-slate-700"
+                >
+                  Details
+                </Button>
+              </Link>
+              <a
+                href={job.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-1.5 px-3 rounded-lg shadow-2xs transition-colors"
+              >
+                <span>Apply</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           ) : (
             <Link href={`/jobs/${job.id}`}>
               <Button

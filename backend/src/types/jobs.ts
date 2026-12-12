@@ -17,6 +17,23 @@ export type EmploymentType = 'Full-time' | 'Part-time' | 'Internship' | 'Contrac
 
 export type ExperienceLevel = 'Fresher' | '0-1 years' | '1-3 years' | '3-5 years' | '5+ years';
 
+// ============================================================================
+// Phase 3 Gate 2: Taxonomy Persistence Domain Types
+// ============================================================================
+
+export type ClassificationOutcome =
+  | 'AUTO_CLASSIFIED'
+  | 'NEEDS_HUMAN_REVIEW'
+  | 'LOW_CONFIDENCE';
+
+export interface JobTaxonomyData {
+  primaryCategory: string | null;
+  primarySpecialization: string | null;
+  secondarySpecializations: string[];
+  confidence: number | null;
+  classificationOutcome: ClassificationOutcome | null;
+}
+
 export interface JobSalaryDTO {
   min: number | null;
   max: number | null;
@@ -47,6 +64,23 @@ export interface JobCardDTO {
   status?: JobStatus | string;
   isExpired?: boolean;
   expiresAt?: string | null;
+
+  // Sourcing & India-focused Aggregation Fields
+  source?: string;
+  externalId?: string | null;
+  applyUrl?: string | null;
+  careerDirection?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  isRemoteIndia?: boolean;
+
+  // Phase 3 Gate 2: Taxonomy Persistence Fields
+  primaryCategory?: string | null;
+  primarySpecialization?: string | null;
+  secondarySpecializations?: string[];
+  confidence?: number | null;
+  classificationOutcome?: ClassificationOutcome | null;
 }
 
 export interface JobDetailDTO {
@@ -63,6 +97,11 @@ export interface JobDetailDTO {
   salary: JobSalaryDTO | null;
   postedAt: string;
   description: string;
+  descriptionHtml?: string | null;
+  descriptionSource?: string | null;
+  descriptionFetchedAt?: string | null;
+  descriptionCompleteness?: 'FULL' | 'PARTIAL' | 'UNKNOWN' | null;
+  descriptionLastUpdatedAt?: string | null;
   responsibilities: string[];
   requirements: string[];
   niceToHave: string[];
@@ -76,6 +115,23 @@ export interface JobDetailDTO {
   status: string;
   isExpired?: boolean;
   expiresAt?: string | null;
+
+  // Sourcing & India-focused Aggregation Fields
+  source?: string;
+  externalId?: string | null;
+  applyUrl?: string | null;
+  careerDirection?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  isRemoteIndia?: boolean;
+
+  // Phase 3 Gate 2: Taxonomy Persistence Fields
+  primaryCategory?: string | null;
+  primarySpecialization?: string | null;
+  secondarySpecializations?: string[];
+  confidence?: number | null;
+  classificationOutcome?: ClassificationOutcome | null;
 }
 
 export interface CandidateInterviewDTO {
@@ -137,6 +193,18 @@ export interface JobSearchParams {
   sort?: 'newest' | 'relevance';
   page?: number;
   limit?: number;
+
+  // New India & Career Direction filters
+  careerDirection?: string | string[];
+  city?: string | string[];
+  state?: string | string[];
+  isRemoteIndia?: boolean | string;
+  country?: string;
+  source?: string | string[];
+
+  // Phase 3 Gate 2: Candidate Taxonomy Search Filters
+  category?: string;
+  specialization?: string;
 }
 
 export interface PaginatedResult<T> {

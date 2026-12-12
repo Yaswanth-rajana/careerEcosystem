@@ -17,6 +17,7 @@ export const ApplicationCard: React.FC<Props> = ({
 }) => {
   const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [status, setStatus] = useState(application.status);
 
   const canWithdraw = status !== 'WITHDRAWN' && status !== 'REJECTED' && status !== 'OFFER';
@@ -24,14 +25,16 @@ export const ApplicationCard: React.FC<Props> = ({
   const handleWithdraw = async () => {
     try {
       setIsWithdrawing(true);
+      setWithdrawError(null);
       const updated = await JobsApiClient.withdrawApplication(application.id);
       setStatus(updated.status);
       setShowConfirm(false);
       if (onWithdrawn) {
         onWithdrawn(application.id);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to withdraw application:', err);
+      setWithdrawError(err?.message || 'Unable to withdraw application. Please try again.');
     } finally {
       setIsWithdrawing(false);
     }
@@ -176,6 +179,12 @@ export const ApplicationCard: React.FC<Props> = ({
         <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700">
           <span className="font-bold text-slate-900 block mb-1">Hiring Team Feedback:</span>
           <p className="leading-relaxed">{application.feedback}</p>
+        </div>
+      )}
+
+      {withdrawError && (
+        <div className="mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+          {withdrawError}
         </div>
       )}
 

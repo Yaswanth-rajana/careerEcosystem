@@ -32,7 +32,8 @@ function JobsContent() {
   const initialQ = searchParams.get('q') || '';
   const initialLocation = searchParams.get('location') || '';
   const initialSort = (searchParams.get('sort') as 'newest' | 'relevance') || 'newest';
-  const initialPage = parseInt(searchParams.get('page') || '1', 10);
+  const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+  const initialPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const initialPostedWithin = searchParams.get('postedWithin') || undefined;
 
   const initialWorkMode = searchParams.get('workMode')
@@ -44,6 +45,15 @@ function JobsContent() {
   const initialExperienceLevel = searchParams.get('experienceLevel')
     ? searchParams.get('experienceLevel')!.split(',').filter(Boolean)
     : [];
+  const initialCareerDirection = searchParams.get('careerDirection')
+    ? searchParams.get('careerDirection')!.split(',').filter(Boolean)
+    : [];
+  const initialCity = searchParams.get('city')
+    ? searchParams.get('city')!.split(',').filter(Boolean)
+    : [];
+  const initialIsRemoteIndia = searchParams.get('isRemoteIndia') === 'true';
+  const initialCategory = searchParams.get('category') || undefined;
+  const initialSpecialization = searchParams.get('specialization') || undefined;
 
   const [activeTab, setActiveTab] = useState<JobTabType>(initialTab);
   const [q, setQ] = useState(initialQ);
@@ -54,18 +64,24 @@ function JobsContent() {
     workMode: initialWorkMode,
     employmentType: initialEmploymentType,
     experienceLevel: initialExperienceLevel,
+    careerDirection: initialCareerDirection,
+    city: initialCity,
+    isRemoteIndia: initialIsRemoteIndia,
     postedWithin: initialPostedWithin,
+    category: initialCategory,
+    specialization: initialSpecialization,
   });
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Data states
-  const [searchData, setSearchData] = useState<PaginatedResult<JobCardDTO> | null>(null);
+  const [searchData, setSearchData] = useState<(PaginatedResult<JobCardDTO> & { lastSyncedAt?: string | null }) | null>(null);
   const [isSearching, setIsSearching] = useState(true);
   const [searchError, setSearchError] = useState<string | null>(null);
 
   const [recommendedJobs, setRecommendedJobs] = useState<JobCardDTO[]>([]);
   const [isRecLoading, setIsRecLoading] = useState(false);
+  const [recError, setRecError] = useState<string | null>(null);
 
   const [savedCount, setSavedCount] = useState<number | undefined>(undefined);
   const [appCount, setAppCount] = useState<number | undefined>(undefined);
@@ -99,8 +115,23 @@ function JobsContent() {
       if (newFilters.experienceLevel.length > 0) {
         params.set('experienceLevel', newFilters.experienceLevel.join(','));
       }
+      if (newFilters.careerDirection && newFilters.careerDirection.length > 0) {
+        params.set('careerDirection', newFilters.careerDirection.join(','));
+      }
+      if (newFilters.city && newFilters.city.length > 0) {
+        params.set('city', newFilters.city.join(','));
+      }
+      if (newFilters.isRemoteIndia) {
+        params.set('isRemoteIndia', 'true');
+      }
       if (newFilters.postedWithin) {
         params.set('postedWithin', newFilters.postedWithin);
+      }
+      if (newFilters.category) {
+        params.set('category', newFilters.category);
+      }
+      if (newFilters.specialization) {
+        params.set('specialization', newFilters.specialization);
       }
 
       const queryString = params.toString();
@@ -129,7 +160,12 @@ function JobsContent() {
           workMode: filters.workMode,
           employmentType: filters.employmentType,
           experienceLevel: filters.experienceLevel,
+          careerDirection: filters.careerDirection?.length ? filters.careerDirection : undefined,
+          city: filters.city?.length ? filters.city : undefined,
+          isRemoteIndia: filters.isRemoteIndia ? true : undefined,
           postedWithin: filters.postedWithin as any,
+          category: filters.category,
+          specialization: filters.specialization,
           sort,
           page,
           limit: 20,
@@ -152,10 +188,12 @@ function JobsContent() {
   const loadRecommended = useCallback(async () => {
     try {
       setIsRecLoading(true);
+      setRecError(null);
       const items = await JobsApiClient.getRecommendedJobs(3);
       setRecommendedJobs(items);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load recommended jobs:', err);
+      setRecError(err?.message || 'Unable to load recommendations right now.');
     } finally {
       setIsRecLoading(false);
     }
@@ -212,7 +250,12 @@ function JobsContent() {
       workMode: [],
       employmentType: [],
       experienceLevel: [],
+      careerDirection: [],
+      city: [],
+      isRemoteIndia: false,
       postedWithin: undefined,
+      category: undefined,
+      specialization: undefined,
     };
     setFilters(cleared);
     setQ('');
@@ -233,6 +276,11 @@ function JobsContent() {
   };
 
   const activeFilterCount =
+    (filters.category ? 1 : 0) +
+    (filters.specialization ? 1 : 0) +
+    (filters.careerDirection?.length || 0) +
+    (filters.city?.length || 0) +
+    (filters.isRemoteIndia ? 1 : 0) +
     filters.workMode.length +
     filters.employmentType.length +
     filters.experienceLevel.length +
@@ -299,6 +347,8 @@ function JobsContent() {
             <RecommendedJobs
               jobs={recommendedJobs}
               isLoading={isRecLoading}
+              error={recError}
+              onRetry={loadRecommended}
               onSavedChange={(jobId, isSaved) => {
                 setRecommendedJobs((prev) =>
                   prev.map((j) => (j.id === jobId ? { ...j, isSaved } : j))
@@ -348,16 +398,29 @@ function JobsContent() {
             {/* Results Column */}
             <div className="flex-1 min-w-0 space-y-4">
               {/* Results Count & Desktop Sort Bar */}
-              <div className="flex items-center justify-between pb-1">
-                <span className="text-xs sm:text-sm font-semibold text-slate-600">
-                  {isSearching ? (
-                    'Searching opportunities...'
-                  ) : searchData ? (
-                    `${searchData.total} opportunit${searchData.total === 1 ? 'y' : 'ies'} found`
-                  ) : (
-                    'Opportunities'
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="text-xs sm:text-sm font-semibold text-slate-600">
+                    {isSearching ? (
+                      'Searching opportunities...'
+                    ) : searchError ? (
+                      'Unable to load opportunities'
+                    ) : searchData ? (
+                      `${searchData.total} opportunit${searchData.total === 1 ? 'y' : 'ies'} found`
+                    ) : (
+                      'Opportunities'
+                    )}
+                  </span>
+                  {(activeFilterCount > 0 || Boolean(q) || Boolean(location)) && (
+                    <button
+                      type="button"
+                      onClick={handleClearFilters}
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                    >
+                      Clear all filters
+                    </button>
                   )}
-                </span>
+                </div>
                 <div className="hidden lg:block">
                   <JobSort sort={sort} onChange={handleSortChange} />
                 </div>
@@ -376,8 +439,8 @@ function JobsContent() {
               {/* Loading Skeleton */}
               {isSearching && <JobListSkeleton count={4} />}
 
-              {/* Empty Results State */}
-              {!isSearching && (!searchData || searchData.items.length === 0) && (
+              {/* Empty Results State (never shown when searchError is active) */}
+              {!isSearching && !searchError && (!searchData || searchData.items.length === 0) && (
                 <JobEmptyState
                   type={
                     q ||
@@ -385,11 +448,18 @@ function JobsContent() {
                     filters.workMode.length > 0 ||
                     filters.employmentType.length > 0 ||
                     filters.experienceLevel.length > 0 ||
+                    (filters.careerDirection && filters.careerDirection.length > 0) ||
+                    (filters.city && filters.city.length > 0) ||
+                    filters.isRemoteIndia ||
+                    filters.category ||
+                    filters.specialization ||
                     filters.postedWithin
                       ? 'search'
                       : 'empty'
                   }
                   onClearFilters={handleClearFilters}
+                  onExplore={handleClearFilters}
+                  lastSyncedAt={searchData?.lastSyncedAt || null}
                 />
               )}
 

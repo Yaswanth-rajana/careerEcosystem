@@ -12,25 +12,144 @@ import { EmailService } from './email/emailService';
 
 import { StorageFactory } from './tools/storage-provider';
 
+/**
+ * Validates external application URLs.
+ * Strictly accepts only HTTP and HTTPS schemes.
+ * Rejects unsafe schemes such as javascript:, data:, file:, etc., and malformed URLs.
+ */
+export function isValidApplyUrl(url?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sanitizes external application URLs, returning the normalized URL string
+ * if valid and safe, or null if invalid, malformed, or using an unsafe scheme.
+ */
+export function sanitizeApplyUrl(url?: string | null): string | null {
+  if (!isValidApplyUrl(url)) return null;
+  return new URL(url!.trim()).toString();
+}
+
+/**
+ * Thrown when an internal JobApplication submission is attempted for an aggregated ATS job.
+ * Aggregated jobs (Greenhouse, Lever, Adzuna, Jooble, etc.) must be completed via their
+ * external employer application portal.
+ */
+export class AggregatedJobApplicationError extends Error {
+  statusCode: number = 400;
+  code: string = 'AGGREGATED_JOB_EXTERNAL_APPLICATION_REQUIRED';
+  jobId: string;
+  source: string;
+  applyUrl: string | null;
+
+  constructor(jobId: string, source: string, applyUrl: string | null, customMessage?: string) {
+    const defaultMsg = applyUrl
+      ? `Internal applications are not accepted for jobs aggregated from ${source}. Please apply directly via the employer application portal: ${applyUrl}`
+      : `Internal applications are not accepted for jobs aggregated from ${source}, and the employer external application link is currently unavailable.`;
+    super(customMessage || defaultMsg);
+    this.name = 'AggregatedJobApplicationError';
+    this.jobId = jobId;
+    this.source = source;
+    this.applyUrl = applyUrl;
+  }
+}
+
 export class ApplicationService {
+  private static dbClient: any = db;
+
+  /**
+   * For testing purposes only: allows injecting a mock or isolated Prisma/DB client.
+   */
+  static setDbClientForTesting(client: any): void {
+    this.dbClient = client;
+  }
+
+  /**
+   * Resets the DB client to the production singleton.
+   */
+  static restoreDbClient(): void {
+    this.dbClient = db;
+  }
+
   /**
    * Safely cleans up newly uploaded resume record and storage file on failed application submission.
+   * Performs storage file deletion and database record deletion as INDEPENDENT operations:
+   * A failure in storage deletion does not abort database deletion, and vice-versa.
    * Never deletes pre-existing candidate resumes.
    */
   private static async cleanupNewlyUploadedResume(resumeId: string, filename?: string) {
-    try {
-      const storage = StorageFactory.getProvider();
-      if (filename) {
-        const storageKey = `resumes/${resumeId}/${filename}`;
+    let resolvedFilename = filename;
+    const client = this.dbClient || db;
+    const resumeModel = client.resume || client.candidateResume;
+
+    // If filename is not supplied, attempt to look it up from the database record first
+    if (!resolvedFilename && resumeModel) {
+      try {
+        const record = await resumeModel.findUnique({
+          where: { id: resumeId },
+          select: { filename: true },
+        });
+        if (record?.filename) {
+          resolvedFilename = record.filename;
+        }
+      } catch (lookupErr) {
+        console.warn(
+          `[ApplicationService] Could not lookup resume filename for storage cleanup (resumeId=${resumeId}):`,
+          lookupErr
+        );
+      }
+    }
+
+    // 1. Independent Storage Deletion Operation
+    let storageError: any = null;
+    const storageKey = resolvedFilename ? `resumes/${resumeId}/${resolvedFilename}` : null;
+
+    if (storageKey) {
+      try {
+        const storage = StorageFactory.getProvider();
         if (await storage.exists(storageKey)) {
           await storage.delete(storageKey);
         }
+      } catch (err) {
+        storageError = err;
+        console.error(
+          `[ApplicationService] CRITICAL: Failed storage deletion for orphaned resume (resumeId=${resumeId}, storageKey=${storageKey}):`,
+          err
+        );
       }
-      await db.resume.deleteMany({
-        where: { id: resumeId },
-      });
-    } catch (cleanupErr) {
-      console.warn('[ApplicationService] Failed to clean up orphaned resume:', cleanupErr);
+    }
+
+    // 2. Independent Database Deletion Operation
+    // Executes unconditionally regardless of whether storage deletion succeeded, failed, or was skipped
+    let dbError: any = null;
+
+    if (resumeModel) {
+      try {
+        await resumeModel.deleteMany({
+          where: { id: resumeId },
+        });
+      } catch (err) {
+        dbError = err;
+        console.error(
+          `[ApplicationService] CRITICAL: Failed database deletion for orphaned resume (resumeId=${resumeId}):`,
+          err
+        );
+      }
+    }
+
+    // 3. Dual-failure operational observability
+    if (storageError && dbError) {
+      console.error(
+        `[ApplicationService] CRITICAL DUAL FAILURE: Both storage and database cleanup failed for resumeId=${resumeId} (storageKey=${storageKey || 'unknown'}). Immediate operational remediation required.`
+      );
     }
   }
 
@@ -52,7 +171,8 @@ export class ApplicationService {
     const validated = input ? JobApplySchema.parse(input) : {};
 
     // 1. Verify candidate exists and is active
-    const candidate = await db.user.findUnique({
+    const client = this.dbClient || db;
+    const candidate = await client.user.findUnique({
       where: { id: candidateId },
       select: { id: true, name: true, email: true, status: true },
     });
@@ -65,7 +185,7 @@ export class ApplicationService {
     }
 
     // 2. Verify job exists and is open for applications (must be PUBLISHED, non-expired, and valid company)
-    const job = await db.job.findUnique({
+    const job = await client.job.findUnique({
       where: { id: jobId },
       select: {
         id: true,
@@ -84,6 +204,8 @@ export class ApplicationService {
         publishedAt: true,
         expiresAt: true,
         createdAt: true,
+        source: true,
+        applyUrl: true,
       },
     });
 
@@ -94,15 +216,32 @@ export class ApplicationService {
       throw new Error('This job is no longer accepting applications.');
     }
 
-    if (job.companyRef && job.companyRef.status === 'SUSPENDED') {
+    if (job.companyRef && job.companyRef.status !== 'ACTIVE') {
       if (validated.isNewUpload && validated.resumeId) {
         await this.cleanupNewlyUploadedResume(validated.resumeId);
       }
       throw new Error('This company is not currently accepting applications.');
     }
 
-    // 3. Prevent duplicate applications early
-    const existing = await db.jobApplication.findUnique({
+    // 3. Sourcing Protection Invariant:
+    // DIRECT jobs permit internal applications.
+    // Aggregated ATS jobs (Greenhouse, Lever, Adzuna, Jooble, etc.) strictly prohibit internal applications.
+    // Candidates must apply directly via the employer's official ATS portal (applyUrl).
+    const isDirectJob = !job.source || job.source.toUpperCase() === 'DIRECT';
+    if (!isDirectJob) {
+      if (validated.isNewUpload && validated.resumeId) {
+        await this.cleanupNewlyUploadedResume(validated.resumeId);
+      }
+      const safeApplyUrl = sanitizeApplyUrl(job.applyUrl);
+      throw new AggregatedJobApplicationError(
+        job.id,
+        job.source || 'EXTERNAL',
+        safeApplyUrl
+      );
+    }
+
+    // 4. Prevent duplicate applications early
+    const existing = await client.jobApplication.findUnique({
       where: {
         candidateId_jobId: {
           candidateId,
@@ -127,7 +266,7 @@ export class ApplicationService {
     } | null = null;
 
     if (validated.resumeId) {
-      const resume = await db.resume.findUnique({
+      const resume = await client.resume.findUnique({
         where: { id: validated.resumeId },
         include: { profile: { select: { userId: true } } },
       });
@@ -147,7 +286,7 @@ export class ApplicationService {
       };
     } else {
       // Look for candidate's existing active resume
-      const candidateResume = await db.resume.findFirst({
+      const candidateResume = await client.resume.findFirst({
         where: { profile: { userId: candidateId }, status: 'READY' },
         orderBy: { createdAt: 'desc' },
         include: { profile: { select: { userId: true } } },
@@ -178,11 +317,11 @@ export class ApplicationService {
 
       try {
         const resumeUrl = selectedResume
-          ? `/api/recruiter/applications/${existing.id}/resume`
+          ? `/api/applications/${existing.id}/resume`
           : (validated.resumeUrl || null);
 
         // Re-activating a withdrawn application
-        const updated = await db.jobApplication.update({
+        const updated = await client.jobApplication.update({
           where: { id: existing.id },
           data: {
             status: 'APPLIED',
@@ -240,7 +379,7 @@ export class ApplicationService {
 
     // 5. Create fresh application
     try {
-      const application = await db.jobApplication.create({
+      const application = await client.jobApplication.create({
         data: {
           candidateId,
           jobId,
@@ -255,10 +394,10 @@ export class ApplicationService {
       });
 
       const resumeUrl = selectedResume
-        ? `/api/recruiter/applications/${application.id}/resume`
+        ? `/api/applications/${application.id}/resume`
         : (validated.resumeUrl || null);
 
-      const updatedApp = await db.jobApplication.update({
+      const updatedApp = await client.jobApplication.update({
         where: { id: application.id },
         data: { resumeUrl },
       });
@@ -346,7 +485,8 @@ export class ApplicationService {
     if (targetCompanyId) {
       Promise.resolve().then(async () => {
         try {
-          const recruiters = await db.companyMember.findMany({
+          const client = this.dbClient || db;
+          const recruiters = await client.companyMember.findMany({
             where: { companyId: targetCompanyId, status: 'ACTIVE' },
             include: { user: { select: { name: true, email: true } } },
             take: 5,

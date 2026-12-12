@@ -3,9 +3,12 @@ import {
   JobDetailDTO,
   formatSalary,
   ApplicationStatus,
+  ClassificationOutcome,
 } from '../types/jobs';
 import { CreateJobSchema } from '../validations/jobSchemas';
 import { JobExpirationService } from './jobExpirationService';
+import { CareerDirectionClassifier } from './jobs/careerDirectionClassifier';
+import { normalizeJobDescription, assessDescriptionCompleteness } from './jobs/jobDescriptionNormalizer';
 
 export class JobService {
   /**
@@ -21,12 +24,25 @@ export class JobService {
 
     const job = await db.job.findUnique({
       where: { id: jobId },
+      include: {
+        companyRef: {
+          select: { status: true },
+        },
+      },
     });
 
     if (!job) return null;
 
-    // Candidates cannot see non-published or expired jobs (defense in depth)
-    if (job.status !== 'PUBLISHED' || JobExpirationService.isJobExpired(job)) {
+    // Candidates cannot see non-published, expired, unverified-review, or suspended-company jobs
+    if (
+      job.status !== 'PUBLISHED' ||
+      JobExpirationService.isJobExpired(job) ||
+      job.classificationOutcome === 'SUPPRESSED_RETRY' ||
+      job.classificationOutcome === 'REJECTED' ||
+      job.classificationOutcome === 'NEEDS_HUMAN_REVIEW' ||
+      job.classificationOutcome === 'LOW_CONFIDENCE' ||
+      (job.companyRef && job.companyRef.status !== 'ACTIVE')
+    ) {
       return null;
     }
 
@@ -87,7 +103,16 @@ export class JobService {
           }
         : null,
       postedAt: (job.publishedAt || job.createdAt).toISOString(),
-      description: job.description,
+      description: job.description ? normalizeJobDescription(job.description) : '',
+      descriptionHtml: (job as any).descriptionHtml || (job.description ? normalizeJobDescription(job.description) : null),
+      descriptionSource: (job as any).descriptionSource || job.source || 'DIRECT',
+      descriptionFetchedAt: (job as any).descriptionFetchedAt ? new Date((job as any).descriptionFetchedAt).toISOString() : null,
+      descriptionCompleteness:
+        ((job as any).descriptionCompleteness as any) ||
+        assessDescriptionCompleteness(job.description, job.source),
+      descriptionLastUpdatedAt: (job as any).descriptionLastUpdatedAt
+        ? new Date((job as any).descriptionLastUpdatedAt).toISOString()
+        : null,
       responsibilities: job.responsibilities || [],
       requirements: job.requirements || [],
       niceToHave: job.niceToHave || [],
@@ -100,11 +125,28 @@ export class JobService {
       companyVerified: job.companyVerified,
       status: job.status,
       isExpired: false,
-      expiresAt: job.expiresAt
-        ? job.expiresAt.toISOString()
-        : job.publishedAt
-        ? JobExpirationService.calculateExpiresAt(job.publishedAt).toISOString()
-        : null,
+      expiresAt: job.expiresAt ? job.expiresAt.toISOString() : null,
+      source: job.source || 'DIRECT',
+      externalId: job.externalId || null,
+      applyUrl: job.applyUrl || null,
+      careerDirection: job.careerDirection ? CareerDirectionClassifier.toDisplayTitle(job.careerDirection) : null,
+      city: job.city || null,
+      state: job.state || null,
+      country: job.country || null,
+      isRemoteIndia: job.isRemoteIndia || false,
+      // Phase 3 Gate 2: Taxonomy Persistence Fields
+      primaryCategory: job.primaryCategory || null,
+      primarySpecialization: job.primarySpecialization || null,
+      secondarySpecializations: job.secondarySpecializations || [],
+      confidence: job.confidence !== undefined && job.confidence !== null ? job.confidence : null,
+      classificationOutcome:
+        job.classificationOutcome === 'AUTO_CLASSIFIED' ||
+        job.classificationOutcome === 'SUPPRESSED_RETRY' ||
+        job.classificationOutcome === 'REJECTED' ||
+        job.classificationOutcome === 'NEEDS_HUMAN_REVIEW' ||
+        job.classificationOutcome === 'LOW_CONFIDENCE'
+          ? (job.classificationOutcome as any)
+          : null,
     };
   }
 

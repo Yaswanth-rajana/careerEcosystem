@@ -15,12 +15,47 @@ import {
   Clock,
   Sparkles,
   Mail,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/design-system/Button';
 import { useAuth } from '@/lib/AuthContext';
 import { JobsApiClient } from '@/services/jobsClient';
 import { JobDetailDTO, ApplicationDTO } from '@backend/types/jobs';
 import Link from 'next/link';
+
+const ALLOWED_AGGREGATOR_DOMAINS: Record<string, string[]> = {
+  ADZUNA: ['adzuna.in', 'adzuna.com'],
+  GREENHOUSE: ['greenhouse.io'],
+  LEVER: ['lever.co'],
+  JOBVETTA: ['jobvetta.com'],
+};
+
+function isValidExternalHttpUrl(url?: string | null, source?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (process.env.NODE_ENV === 'production') {
+      if (parsed.protocol !== 'https:') return false;
+    } else {
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    }
+
+    const srcUpper = source ? source.toUpperCase() : '';
+    const allowed = ALLOWED_AGGREGATOR_DOMAINS[srcUpper];
+    if (allowed && allowed.length > 0) {
+      const hostname = parsed.hostname.toLowerCase();
+      const isAllowed = allowed.some(
+        (domain) => hostname === domain || hostname.endsWith('.' + domain)
+      );
+      if (!isAllowed) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 interface SavedResume {
   id: string;
@@ -50,6 +85,8 @@ export const ApplyModal: React.FC<Props> = ({
   onSuccess,
 }) => {
   const { user } = useAuth();
+  const isAggregated = Boolean(job?.source && job.source.toUpperCase() !== 'DIRECT');
+  const hasValidApplyUrl = isValidExternalHttpUrl(job?.applyUrl, job?.source);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1); // 1: Profile, 2: Resume & Note, 3: Review, 4: Done
   const [coverNote, setCoverNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -232,7 +269,15 @@ export const ApplyModal: React.FC<Props> = ({
       setStep(4);
       onSuccess(app);
     } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to submit application. Please try again.');
+      if (err.code === 'AGGREGATED_JOB_EXTERNAL_APPLICATION_REQUIRED') {
+        setErrorMessage(
+          err.applyUrl
+            ? `This job is hosted externally on ${err.source || 'the employer site'}. Please apply directly via the external application link.`
+            : `This job is hosted externally on ${err.source || 'the employer site'}. Direct platform applications are not accepted.`
+        );
+      } else {
+        setErrorMessage(err.message || 'Failed to submit application. Please try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -268,7 +313,60 @@ export const ApplyModal: React.FC<Props> = ({
           </button>
         </div>
 
-        {/* Step Progression (Steps 1-3) */}
+        {isAggregated ? (
+          <div className="py-8 px-2 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="text-lg font-bold text-slate-900 font-display">External Application Required</h4>
+              <p className="text-sm text-slate-600 mt-2 max-w-sm mx-auto leading-relaxed">
+                {job.source?.toUpperCase() === 'ADZUNA' ? (
+                  <>
+                    This position is aggregated from{' '}
+                    <span className="font-semibold text-slate-800">Adzuna</span>. Applications cannot be processed directly through this platform and will redirect to the external listing.
+                  </>
+                ) : job.source?.toUpperCase() === 'JOBVETTA' ? (
+                  <>
+                    This position is aggregated from{' '}
+                    <span className="font-semibold text-slate-800">Jobvetta</span>. Applications cannot be processed directly through this platform and will redirect to the external listing.
+                  </>
+                ) : (
+                  <>
+                    This position is sourced from{' '}
+                    <span className="font-semibold text-slate-800">{job.source}</span>. Applications cannot be processed directly through this platform and must be submitted via the employer&apos;s official job portal.
+                  </>
+                )}
+              </p>
+            </div>
+            <div className="pt-4 flex flex-col gap-2.5">
+              {hasValidApplyUrl ? (
+                <a
+                  href={job.applyUrl!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xs transition-colors"
+                >
+                  <span>
+                    {job.source?.toUpperCase() === 'ADZUNA' || job.source?.toUpperCase() === 'JOBVETTA'
+                      ? 'Continue to External Site'
+                      : 'Continue to Company Application'}
+                  </span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              ) : (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                  External application link is currently unavailable for this position.
+                </div>
+              )}
+              <Button variant="outline" size="md" onClick={onClose} className="w-full">
+                Close
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Step Progression (Steps 1-3) */}
         {step < 4 && (
           <div className="py-4 shrink-0">
             <div className="grid grid-cols-3 gap-2 text-xs font-semibold mb-2.5">
@@ -752,7 +850,9 @@ export const ApplyModal: React.FC<Props> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </>
+    )}
+  </div>
+</div>
   );
 };

@@ -18,15 +18,18 @@ export const ApplicationsView: React.FC<Props> = ({ onExploreJobs }) => {
   const { user, isLoading: isAuthLoading } = useAuth();
   const [data, setData] = useState<PaginatedResult<ApplicationDTO> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
   const fetchApplications = async (targetPage: number) => {
     try {
       setIsLoading(true);
+      setError(null);
       const res = await JobsApiClient.getApplications(targetPage, 20);
       setData(res);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load applications:', err);
+      setError(err?.message || 'Unable to load your applications right now.');
     } finally {
       setIsLoading(false);
     }
@@ -58,6 +61,18 @@ export const ApplicationsView: React.FC<Props> = ({ onExploreJobs }) => {
 
   if (isLoading) {
     return <JobListSkeleton count={3} />;
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white border border-rose-200 rounded-2xl p-8 text-center max-w-md mx-auto shadow-xs">
+        <h3 className="text-base font-bold text-slate-900">Could not load applications</h3>
+        <p className="text-xs sm:text-sm text-rose-600 mt-1 mb-5">{error}</p>
+        <Button variant="primary" size="md" onClick={() => fetchApplications(page)}>
+          Retry
+        </Button>
+      </div>
+    );
   }
 
   if (!data || data.items.length === 0) {

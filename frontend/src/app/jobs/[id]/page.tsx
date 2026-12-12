@@ -9,6 +9,7 @@ import { JobDetailDTO } from '@backend/types/jobs';
 import { JobsApiClient } from '@/services/jobsClient';
 import { useAuth } from '@/lib/AuthContext';
 import { ApplyModal } from '@/components/jobs/ApplyModal';
+import { JobDescriptionRenderer } from '@/components/jobs/JobDescriptionRenderer';
 import { Button } from '@/components/design-system/Button';
 import { Badge } from '@/components/design-system/Badge';
 import {
@@ -25,8 +26,63 @@ import {
   Calendar,
   Sparkles,
   Share2,
+  ExternalLink,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const ALLOWED_AGGREGATOR_DOMAINS: Record<string, string[]> = {
+  ADZUNA: ['adzuna.in', 'adzuna.com'],
+  GREENHOUSE: ['greenhouse.io'],
+  LEVER: ['lever.co'],
+  JOBVETTA: ['jobvetta.com'],
+};
+
+function isValidExternalHttpUrl(url?: string | null, source?: string | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (process.env.NODE_ENV === 'production') {
+      if (parsed.protocol !== 'https:') return false;
+    } else {
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    }
+
+    const srcUpper = source ? source.toUpperCase() : '';
+    const allowed = ALLOWED_AGGREGATOR_DOMAINS[srcUpper];
+    if (allowed && allowed.length > 0) {
+      const hostname = parsed.hostname.toLowerCase();
+      const isAllowed = allowed.some(
+        (domain) => hostname === domain || hostname.endsWith('.' + domain)
+      );
+      if (!isAllowed) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getExternalApplyLabel(source?: string | null): string {
+  if (!source) return 'Apply on Company Site';
+  const srcUpper = source.toUpperCase();
+  if (srcUpper === 'ADZUNA' || srcUpper === 'JOBVETTA') {
+    return 'Continue to External Site';
+  }
+  return 'Apply on Company Site';
+}
+
+function getSourcingLabel(source: string): string {
+  const srcUpper = source.toUpperCase();
+  if (srcUpper === 'ADZUNA') {
+    return 'Job Aggregator (Adzuna)';
+  }
+  if (srcUpper === 'JOBVETTA') {
+    return 'Job Aggregator (Jobvetta)';
+  }
+  return `Verified ATS (${source})`;
+}
 
 export default function JobDetailPage() {
   const params = useParams();
@@ -42,6 +98,7 @@ export default function JobDetailPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadJob() {
@@ -83,7 +140,19 @@ export default function JobDetailPage() {
     }
   };
 
+  const isAggregated = Boolean(job?.source && job.source.toUpperCase() !== 'DIRECT');
+  const hasValidApplyUrl = isValidExternalHttpUrl(job?.applyUrl, job?.source);
+
   const handleApplyClick = () => {
+    setActionNotice(null);
+    if (isAggregated) {
+      if (hasValidApplyUrl && job?.applyUrl) {
+        window.open(job.applyUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        setActionNotice('External application link is not available or invalid for this position.');
+      }
+      return;
+    }
     if (!user) {
       router.push(`/login?redirect=/jobs/${jobId}`);
       return;
@@ -224,6 +293,16 @@ export default function JobDetailPage() {
 
                 {/* 3. Employment type · Experience · Salary + 4. Posted date */}
                 <div className="flex items-center gap-2 flex-wrap pt-2">
+                  {job.careerDirection && (
+                    <Badge variant="brand" size="sm" className="bg-blue-50 text-blue-700 border-blue-200 font-semibold">
+                      {job.careerDirection}
+                    </Badge>
+                  )}
+                  {job.isRemoteIndia && (
+                    <Badge variant="neutral" size="sm" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-medium">
+                      Remote (India)
+                    </Badge>
+                  )}
                   <Badge variant="neutral" size="sm" className="bg-slate-100 text-slate-700 font-medium">
                     {job.employmentType}
                   </Badge>
@@ -267,6 +346,25 @@ export default function JobDetailPage() {
                 <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm">
                   <CheckCircle2 className="w-4 h-4" /> Application Submitted
                 </div>
+              ) : isAggregated ? (
+                hasValidApplyUrl ? (
+                  <a
+                    href={job.applyUrl!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 font-bold shadow-xs bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors text-sm"
+                  >
+                    <span>{getExternalApplyLabel(job.source)}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-medium text-sm cursor-not-allowed"
+                    title="External employer application link unavailable or invalid"
+                  >
+                    External Application (Link Unavailable)
+                  </span>
+                )
               ) : (
                 <Button
                   variant="primary"
@@ -282,6 +380,11 @@ export default function JobDetailPage() {
         </section>
 
         {/* 2-Column Content Layout */}
+        {actionNotice && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium">
+            {actionNotice}
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Column: Role Details */}
           <div className="lg:col-span-2 space-y-8">
@@ -290,9 +393,22 @@ export default function JobDetailPage() {
               <h2 className="text-lg font-bold text-slate-900 mb-4 font-display">
                 About the Opportunity
               </h2>
-              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-4">
-                {job.description}
-              </div>
+              <JobDescriptionRenderer description={job.description} />
+              {(job as any).descriptionCompleteness === 'PARTIAL' && job.applyUrl && (
+                <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span>
+                    Source preview provided by {job.source || 'provider'}. Read the complete job description on the employer&apos;s page.
+                  </span>
+                  <a
+                    href={job.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    View full listing <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Responsibilities */}
@@ -409,6 +525,18 @@ export default function JobDetailPage() {
                     <dt className="text-slate-500">Experience</dt>
                     <dd className="font-semibold text-slate-900 text-right">{job.experienceLevel}</dd>
                   </div>
+                  {job.careerDirection && (
+                    <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Career Direction</dt>
+                      <dd className="font-semibold text-blue-700 text-right">{job.careerDirection}</dd>
+                    </div>
+                  )}
+                  {job.source && job.source !== 'DIRECT' && (
+                    <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Job Sourcing</dt>
+                      <dd className="font-semibold text-slate-700 text-right">{getSourcingLabel(job.source)}</dd>
+                    </div>
+                  )}
                   {job.salary && (
                     <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
                       <dt className="text-slate-500">Salary</dt>
@@ -430,6 +558,25 @@ export default function JobDetailPage() {
                   <div className="w-full text-center py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm flex items-center justify-center gap-2">
                     <CheckCircle2 className="w-4 h-4" /> Application Submitted
                   </div>
+                ) : isAggregated ? (
+                  hasValidApplyUrl ? (
+                    <a
+                      href={job.applyUrl!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
+                    >
+                      <span>{getExternalApplyLabel(job.source)}</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <div
+                      className="w-full text-center py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-medium text-sm cursor-not-allowed"
+                      title="External employer application link unavailable or invalid"
+                    >
+                      External Application (Link Unavailable)
+                    </div>
+                  )
                 ) : (
                   <Button
                     variant="primary"
@@ -476,6 +623,22 @@ export default function JobDetailPage() {
           <div className="flex-1 text-center py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs">
             Applied ✓
           </div>
+        ) : isAggregated ? (
+          hasValidApplyUrl ? (
+            <a
+              href={job.applyUrl!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs"
+            >
+              <span>{getExternalApplyLabel(job.source)}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <div className="flex-1 text-center py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-medium text-xs">
+              Link Unavailable
+            </div>
+          )
         ) : (
           <Button
             variant="primary"

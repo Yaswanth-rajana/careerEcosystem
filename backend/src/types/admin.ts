@@ -233,6 +233,12 @@ export interface JobAdminListDTO {
   applicationsCount: number;
 }
 
+export interface StageAReviewMetadata {
+  reviewReason: string;
+  evidence?: string;
+  flaggedAt: string;
+}
+
 export interface JobAdminDetailDTO extends JobAdminListDTO {
   salaryMin?: number | null;
   salaryMax?: number | null;
@@ -245,6 +251,7 @@ export interface JobAdminDetailDTO extends JobAdminListDTO {
   benefits: string[];
   skills: string[];
   expiresAt?: string | null;
+  reviewDetails?: StageAReviewMetadata | null;
 }
 
 // ----------------------------------------------------

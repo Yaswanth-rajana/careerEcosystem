@@ -6,6 +6,8 @@ import {
   ApplicationStatus,
 } from '../types/jobs';
 import { JobExpirationService } from './jobExpirationService';
+import { JobSearchService } from './jobSearchService';
+import { CareerDirectionClassifier } from './jobs/careerDirectionClassifier';
 
 export class SavedJobService {
   /**
@@ -21,11 +23,32 @@ export class SavedJobService {
 
     const job = await db.job.findUnique({
       where: { id: jobId },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        source: true,
+        externalId: true,
+        publishedAt: true,
+        expiresAt: true,
+        classificationOutcome: true,
+        companyRef: { select: { status: true } },
+      },
     });
 
     if (!job) {
       throw new Error('Job not found');
+    }
+
+    if (
+      job.status !== 'PUBLISHED' ||
+      JobExpirationService.isJobExpired(job) ||
+      job.classificationOutcome === 'SUPPRESSED_RETRY' ||
+      job.classificationOutcome === 'REJECTED' ||
+      job.classificationOutcome === 'NEEDS_HUMAN_REVIEW' ||
+      job.classificationOutcome === 'LOW_CONFIDENCE' ||
+      (job.companyRef && job.companyRef.status !== 'ACTIVE')
+    ) {
+      throw new Error('This job is no longer available to save.');
     }
 
     // Upsert ensures idempotency
@@ -95,18 +118,15 @@ export class SavedJobService {
     limit: number = 20,
     options?: { onlyActive?: boolean }
   ): Promise<PaginatedResult<JobCardDTO>> {
-    const validPage = Math.max(1, page);
-    const validLimit = Math.min(50, Math.max(1, limit));
+    const validPage = Number.isFinite(Number(page)) && Number(page) >= 1 ? Math.floor(Number(page)) : 1;
+    const validLimit = Number.isFinite(Number(limit)) ? Math.min(50, Math.max(1, Math.floor(Number(limit)))) : 20;
     const skip = (validPage - 1) * validLimit;
 
-    const expirationThreshold = JobExpirationService.getExpirationThreshold();
+    const now = new Date();
     const where: any = { userId };
 
     if (options?.onlyActive) {
-      where.job = {
-        status: 'PUBLISHED',
-        publishedAt: { gt: expirationThreshold },
-      };
+      where.job = JobSearchService.buildActiveDiscoveryWhere(now);
     }
 
     const [total, savedRecords] = await Promise.all([
@@ -138,6 +158,16 @@ export class SavedJobService {
               jobVerified: true,
               companyVerified: true,
               featured: true,
+              source: true,
+              externalId: true,
+              applyUrl: true,
+              careerDirection: true,
+              city: true,
+              state: true,
+              country: true,
+              isRemoteIndia: true,
+              classificationOutcome: true,
+              companyRef: { select: { status: true } },
             },
           },
         },
@@ -168,7 +198,14 @@ export class SavedJobService {
         job.salaryPeriod || 'YEAR'
       );
       const appStatus = applicationsMap.get(job.id) || null;
-      const isExpired = JobExpirationService.isJobExpired(job);
+      const isUnavailable =
+        job.status !== 'PUBLISHED' ||
+        JobExpirationService.isJobExpired(job) ||
+        job.classificationOutcome === 'SUPPRESSED_RETRY' ||
+        job.classificationOutcome === 'REJECTED' ||
+        job.classificationOutcome === 'NEEDS_HUMAN_REVIEW' ||
+        job.classificationOutcome === 'LOW_CONFIDENCE' ||
+        Boolean(job.companyRef && job.companyRef.status !== 'ACTIVE');
 
       return {
         id: job.id,
@@ -196,13 +233,17 @@ export class SavedJobService {
         jobVerified: job.jobVerified,
         companyVerified: job.companyVerified,
         featured: job.featured,
-        status: isExpired ? 'EXPIRED' : job.status,
-        isExpired,
-        expiresAt: job.expiresAt
-          ? job.expiresAt.toISOString()
-          : job.publishedAt
-          ? JobExpirationService.calculateExpiresAt(job.publishedAt).toISOString()
-          : null,
+        status: job.status === 'PUBLISHED' && isUnavailable ? 'EXPIRED' : job.status,
+        isExpired: isUnavailable,
+        expiresAt: job.expiresAt ? job.expiresAt.toISOString() : null,
+        source: job.source || 'DIRECT',
+        externalId: job.externalId || null,
+        applyUrl: job.applyUrl || null,
+        careerDirection: job.careerDirection ? CareerDirectionClassifier.toDisplayTitle(job.careerDirection) : null,
+        city: job.city || null,
+        state: job.state || null,
+        country: job.country || null,
+        isRemoteIndia: job.isRemoteIndia || false,
       };
     });
 

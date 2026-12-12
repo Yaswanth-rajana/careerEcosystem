@@ -3,6 +3,7 @@ import {
   JobAdminListDTO,
   JobAdminDetailDTO,
   PaginatedAdminResult,
+  StageAReviewMetadata,
 } from '../types/admin';
 import { AdminJobModerateSchema } from '../validations/adminSchemas';
 import { AuditService } from './auditService';
@@ -126,6 +127,35 @@ export class AdminJobService {
 
     if (!job) return null;
 
+    let reviewDetails: StageAReviewMetadata | null = null;
+    if (job.status === 'PENDING_REVIEW') {
+      const reviewLog = await db.auditLog.findFirst({
+        where: {
+          resourceType: 'JOB',
+          resourceId: job.id,
+          action: 'STAGE_A_REVIEW_REQUIRED',
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      if (reviewLog && reviewLog.details) {
+        try {
+          const parsed = JSON.parse(reviewLog.details);
+          reviewDetails = {
+            reviewReason: parsed.reviewReason || 'NEEDS_REVIEW',
+            evidence: parsed.evidence || undefined,
+            flaggedAt: reviewLog.createdAt.toISOString(),
+          };
+        } catch {
+          reviewDetails = {
+            reviewReason: 'NEEDS_REVIEW',
+            evidence: reviewLog.details,
+            flaggedAt: reviewLog.createdAt.toISOString(),
+          };
+        }
+      }
+    }
+
     return {
       id: job.id,
       title: job.title,
@@ -157,6 +187,7 @@ export class AdminJobService {
         : job.publishedAt
         ? JobExpirationService.calculateExpiresAt(job.publishedAt).toISOString()
         : null,
+      reviewDetails,
     };
   }
 

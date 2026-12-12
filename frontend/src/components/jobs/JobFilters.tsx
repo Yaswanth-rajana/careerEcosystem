@@ -1,13 +1,23 @@
 import React, { useState } from 'react';
-import { Filter, X, RotateCcw, ChevronDown } from 'lucide-react';
+import { Filter, X, RotateCcw, ChevronDown, Compass, MapPin, Layers } from 'lucide-react';
 import { Button } from '@/components/design-system/Button';
 import { cn } from '@/lib/utils';
+import {
+  APPROVED_CATEGORY_IDS,
+  AUTHORITATIVE_CATEGORIES,
+  getSpecializationsByCategory,
+} from '@backend/services/jobs/taxonomy/authoritativeRegistry';
 
 export interface FilterState {
   workMode: string[];
   employmentType: string[];
   experienceLevel: string[];
+  careerDirection: string[];
+  city: string[];
+  isRemoteIndia?: boolean;
   postedWithin?: string;
+  category?: string;
+  specialization?: string;
 }
 
 interface Props {
@@ -19,9 +29,43 @@ interface Props {
   className?: string;
 }
 
+const CAREER_DIRECTIONS = [
+  'Cloud Engineer',
+  'DevOps Engineer',
+  'Site Reliability Engineer',
+  'Virtualization Engineer',
+  'Server Engineer',
+  'Network & Security Engineer',
+  'Backup & Storage Engineer',
+  'IT Infrastructure Engineer',
+  'Microsoft Administrator',
+  'IT Service Management',
+];
+
+const INDIAN_HUBS = [
+  'Bengaluru',
+  'Hyderabad',
+  'Pune',
+  'Mumbai',
+  'Delhi NCR',
+  'Chennai',
+  'Kolkata',
+  'Ahmedabad',
+];
+
+const EXPERIENCE_LEVELS = [
+  'Internship',
+  'Fresher',
+  'Trainee',
+  'Entry-level',
+  'Junior',
+  'Associate',
+  'Mid-level',
+  'Senior',
+];
+
 const WORK_MODES = ['Remote', 'Hybrid', 'On-site'];
 const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Internship', 'Contract'];
-const EXPERIENCE_LEVELS = ['Fresher', '0-1 years', '1-3 years', '3-5 years', '5+ years'];
 const POSTED_DATES = [
   { label: 'Past 24 hours', value: '24h' },
   { label: 'Past 3 days', value: '3d' },
@@ -39,13 +83,19 @@ export const JobFilters: React.FC<Props> = ({
 }) => {
   // Collapsible dropdown state for each filter section
   const [openSections, setOpenSections] = useState<{
-    workMode: boolean;
+    taxonomy: boolean;
+    careerDirection: boolean;
+    location: boolean;
     experience: boolean;
+    workMode: boolean;
     employment: boolean;
     date: boolean;
   }>({
-    workMode: true,
-    experience: false,
+    taxonomy: true,
+    careerDirection: true,
+    location: true,
+    experience: true,
+    workMode: false,
     employment: false,
     date: false,
   });
@@ -57,8 +107,38 @@ export const JobFilters: React.FC<Props> = ({
     }));
   };
 
+  const handleCategoryChange = (newCat: string) => {
+    const nextCategory = newCat === '' ? undefined : newCat;
+    let nextSpecialization = filters.specialization;
+
+    // When category changes, verify whether existing specialization belongs to new category
+    if (nextSpecialization && nextCategory) {
+      const validSpecs = getSpecializationsByCategory(nextCategory);
+      const isStillValid = validSpecs.some((s) => s.id === nextSpecialization);
+      if (!isStillValid) {
+        nextSpecialization = undefined;
+      }
+    } else if (!nextCategory) {
+      nextSpecialization = undefined;
+    }
+
+    onChange({
+      ...filters,
+      category: nextCategory,
+      specialization: nextSpecialization,
+    });
+  };
+
+  const handleSpecializationChange = (newSpec: string) => {
+    const nextSpecialization = newSpec === '' ? undefined : newSpec;
+    onChange({
+      ...filters,
+      specialization: nextSpecialization,
+    });
+  };
+
   const handleToggleArray = (
-    key: 'workMode' | 'employmentType' | 'experienceLevel',
+    key: 'workMode' | 'employmentType' | 'experienceLevel' | 'careerDirection' | 'city',
     value: string
   ) => {
     const current = filters[key] || [];
@@ -67,28 +147,46 @@ export const JobFilters: React.FC<Props> = ({
     onChange({ ...filters, [key]: updated });
   };
 
+  const handleToggleRemoteIndia = () => {
+    onChange({
+      ...filters,
+      isRemoteIndia: !filters.isRemoteIndia,
+    });
+  };
+
   const handlePostedDate = (value: string) => {
     const updated = filters.postedWithin === value ? undefined : value;
     onChange({ ...filters, postedWithin: updated });
   };
 
   const hasActiveFilters =
-    filters.workMode.length > 0 ||
-    filters.employmentType.length > 0 ||
-    filters.experienceLevel.length > 0 ||
+    Boolean(filters.category) ||
+    Boolean(filters.specialization) ||
+    (filters.careerDirection && filters.careerDirection.length > 0) ||
+    (filters.city && filters.city.length > 0) ||
+    Boolean(filters.isRemoteIndia) ||
+    (filters.experienceLevel && filters.experienceLevel.length > 0) ||
+    (filters.workMode && filters.workMode.length > 0) ||
+    (filters.employmentType && filters.employmentType.length > 0) ||
     Boolean(filters.postedWithin);
 
   const allCollapsed =
-    !openSections.workMode &&
+    !openSections.taxonomy &&
+    !openSections.careerDirection &&
+    !openSections.location &&
     !openSections.experience &&
+    !openSections.workMode &&
     !openSections.employment &&
     !openSections.date;
 
   const toggleAll = () => {
     const targetState = allCollapsed;
     setOpenSections({
-      workMode: targetState,
+      taxonomy: targetState,
+      careerDirection: targetState,
+      location: targetState,
       experience: targetState,
+      workMode: targetState,
       employment: targetState,
       date: targetState,
     });
@@ -122,25 +220,26 @@ export const JobFilters: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 1. Work Mode Accordion Dropdown */}
+      {/* 0. Technical Category & Specialization Accordion Dropdown */}
       <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
         <button
           type="button"
-          onClick={() => toggleSection('workMode')}
+          onClick={() => toggleSection('taxonomy')}
           className="w-full flex items-center justify-between p-3 text-left hover:bg-slate-100/70 transition-colors"
         >
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-800">Work Mode</span>
-            {filters.workMode.length > 0 && (
+            <Layers className="w-3.5 h-3.5 text-blue-600" />
+            <span className="text-xs font-bold text-slate-800">Category & Specialization</span>
+            {(filters.category || filters.specialization) && (
               <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
-                {filters.workMode.length}
+                {filters.category && filters.specialization ? 2 : 1}
               </span>
             )}
           </div>
           <ChevronDown
             className={cn(
               'w-4 h-4 text-slate-400 transition-transform duration-200',
-              openSections.workMode ? 'rotate-180 text-blue-600' : ''
+              openSections.taxonomy ? 'rotate-180 text-blue-600' : ''
             )}
           />
         </button>
@@ -148,25 +247,133 @@ export const JobFilters: React.FC<Props> = ({
         <div
           className={cn(
             'grid transition-all duration-200 ease-in-out',
-            openSections.workMode ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            openSections.taxonomy ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
           )}
         >
           <div className="overflow-hidden">
-            <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60 bg-white">
-              {WORK_MODES.map((mode) => {
-                const isChecked = filters.workMode.includes(mode);
+            <div className="p-3 pt-0 space-y-3">
+              {/* Informative note about visibility policy */}
+              <div className="text-[11px] text-slate-600 bg-blue-50/80 border border-blue-200/80 rounded-lg p-2.5 leading-relaxed">
+                <span className="font-semibold text-blue-900">Taxonomy Search:</span> Shows verified automatically classified jobs. General and review-pending roles remain discoverable via keyword search.
+              </div>
+
+              {/* Category Selector */}
+              <div>
+                <label htmlFor="taxonomy-category-select" className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  Main Category
+                </label>
+                <select
+                  id="taxonomy-category-select"
+                  value={filters.category || ''}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
+                  className="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                >
+                  <option value="">All Technical Categories (12)</option>
+                  {APPROVED_CATEGORY_IDS.map((catId) => {
+                    const cat = AUTHORITATIVE_CATEGORIES[catId];
+                    return (
+                      <option key={catId} value={catId}>
+                        {cat.displayName}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              {/* Specialization Selector (dependent on Category) */}
+              <div>
+                <label htmlFor="taxonomy-specialization-select" className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  Specialization
+                </label>
+                {filters.category ? (
+                  (() => {
+                    const availableSpecializations = getSpecializationsByCategory(filters.category);
+                    return (
+                      <select
+                        id="taxonomy-specialization-select"
+                        value={filters.specialization || ''}
+                        onChange={(e) => handleSpecializationChange(e.target.value)}
+                        className="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-2 font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                      >
+                        <option value="">All Specializations in {AUTHORITATIVE_CATEGORIES[filters.category as keyof typeof AUTHORITATIVE_CATEGORIES]?.displayName || 'Category'}</option>
+                        {availableSpecializations.map((spec) => (
+                          <option key={spec.id} value={spec.id}>
+                            {spec.displayName}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  })()
+                ) : (
+                  <div className="text-[11px] text-slate-400 italic px-2.5 py-1.5 bg-slate-100/60 rounded-lg border border-slate-200/60">
+                    Select a category to filter by specialization
+                  </div>
+                )}
+              </div>
+
+              {/* Quick clear for taxonomy section */}
+              {(filters.category || filters.specialization) && (
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange('')}
+                    className="text-[11px] font-medium text-blue-600 hover:text-blue-800 transition-colors inline-flex items-center gap-1"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" /> Reset category filter
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 1. Career Direction Accordion Dropdown */}
+      <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
+        <button
+          type="button"
+          onClick={() => toggleSection('careerDirection')}
+          className="w-full flex items-center justify-between p-3 text-left hover:bg-slate-100/70 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <Compass className="w-3.5 h-3.5 text-blue-600" />
+            <span className="text-xs font-bold text-slate-800">Career Direction</span>
+            {filters.careerDirection && filters.careerDirection.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
+                {filters.careerDirection.length}
+              </span>
+            )}
+          </div>
+          <ChevronDown
+            className={cn(
+              'w-4 h-4 text-slate-400 transition-transform duration-200',
+              openSections.careerDirection ? 'rotate-180 text-blue-600' : ''
+            )}
+          />
+        </button>
+
+        <div
+          className={cn(
+            'grid transition-all duration-200 ease-in-out',
+            openSections.careerDirection ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          )}
+        >
+          <div className="overflow-hidden">
+            <div className="px-3 pb-3 pt-1 space-y-1 border-t border-slate-200/60 bg-white max-h-56 overflow-y-auto">
+              {CAREER_DIRECTIONS.map((dir) => {
+                const isChecked = filters.careerDirection?.includes(dir);
                 return (
                   <label
-                    key={mode}
-                    className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1"
+                    key={dir}
+                    className="flex items-center gap-2.5 text-xs text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1"
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={() => handleToggleArray('workMode', mode)}
-                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      onChange={() => handleToggleArray('careerDirection', dir)}
+                      className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
-                    <span>{mode}</span>
+                    <span className="leading-tight">{dir}</span>
                   </label>
                 );
               })}
@@ -175,7 +382,77 @@ export const JobFilters: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 2. Experience Level Accordion Dropdown */}
+      {/* 2. Indian Location & Remote Accordion */}
+      <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
+        <button
+          type="button"
+          onClick={() => toggleSection('location')}
+          className="w-full flex items-center justify-between p-3 text-left hover:bg-slate-100/70 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-xs font-bold text-slate-800">India Location</span>
+            {((filters.city?.length || 0) + (filters.isRemoteIndia ? 1 : 0)) > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                {(filters.city?.length || 0) + (filters.isRemoteIndia ? 1 : 0)}
+              </span>
+            )}
+          </div>
+          <ChevronDown
+            className={cn(
+              'w-4 h-4 text-slate-400 transition-transform duration-200',
+              openSections.location ? 'rotate-180 text-blue-600' : ''
+            )}
+          />
+        </button>
+
+        <div
+          className={cn(
+            'grid transition-all duration-200 ease-in-out',
+            openSections.location ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          )}
+        >
+          <div className="overflow-hidden">
+            <div className="px-3 pb-3 pt-1 space-y-1 border-t border-slate-200/60 bg-white">
+              {/* Remote - India Pill */}
+              <label className="flex items-center gap-2.5 text-xs font-semibold text-emerald-700 bg-emerald-50/60 hover:bg-emerald-50 rounded-lg px-2 py-1.5 cursor-pointer select-none my-1 border border-emerald-200/70">
+                <input
+                  type="checkbox"
+                  checked={Boolean(filters.isRemoteIndia)}
+                  onChange={handleToggleRemoteIndia}
+                  className="w-3.5 h-3.5 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500"
+                />
+                <span>Remote (India-eligible)</span>
+              </label>
+
+              <div className="pt-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block pb-1">
+                  Major Tech Hubs
+                </span>
+                {INDIAN_HUBS.map((city) => {
+                  const isChecked = filters.city?.includes(city);
+                  return (
+                    <label
+                      key={city}
+                      className="flex items-center gap-2.5 text-xs text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleToggleArray('city', city)}
+                        className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>{city}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Experience Level Accordion Dropdown */}
       <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
         <button
           type="button"
@@ -184,7 +461,7 @@ export const JobFilters: React.FC<Props> = ({
         >
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-800">Experience Level</span>
-            {filters.experienceLevel.length > 0 && (
+            {filters.experienceLevel && filters.experienceLevel.length > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
                 {filters.experienceLevel.length}
               </span>
@@ -207,7 +484,7 @@ export const JobFilters: React.FC<Props> = ({
           <div className="overflow-hidden">
             <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60 bg-white">
               {EXPERIENCE_LEVELS.map((exp) => {
-                const isChecked = filters.experienceLevel.includes(exp);
+                const isChecked = filters.experienceLevel?.includes(exp);
                 return (
                   <label
                     key={exp}
@@ -228,7 +505,60 @@ export const JobFilters: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 3. Employment Type Accordion Dropdown */}
+      {/* 4. Work Mode Accordion Dropdown */}
+      <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
+        <button
+          type="button"
+          onClick={() => toggleSection('workMode')}
+          className="w-full flex items-center justify-between p-3 text-left hover:bg-slate-100/70 transition-colors"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-slate-800">Work Mode</span>
+            {filters.workMode && filters.workMode.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
+                {filters.workMode.length}
+              </span>
+            )}
+          </div>
+          <ChevronDown
+            className={cn(
+              'w-4 h-4 text-slate-400 transition-transform duration-200',
+              openSections.workMode ? 'rotate-180 text-blue-600' : ''
+            )}
+          />
+        </button>
+
+        <div
+          className={cn(
+            'grid transition-all duration-200 ease-in-out',
+            openSections.workMode ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          )}
+        >
+          <div className="overflow-hidden">
+            <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60 bg-white">
+              {WORK_MODES.map((mode) => {
+                const isChecked = filters.workMode?.includes(mode);
+                return (
+                  <label
+                    key={mode}
+                    className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleToggleArray('workMode', mode)}
+                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span>{mode}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Employment Type Accordion Dropdown */}
       <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
         <button
           type="button"
@@ -237,7 +567,7 @@ export const JobFilters: React.FC<Props> = ({
         >
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-800">Employment Type</span>
-            {filters.employmentType.length > 0 && (
+            {filters.employmentType && filters.employmentType.length > 0 && (
               <span className="px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold">
                 {filters.employmentType.length}
               </span>
@@ -260,7 +590,7 @@ export const JobFilters: React.FC<Props> = ({
           <div className="overflow-hidden">
             <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-slate-200/60 bg-white">
               {EMPLOYMENT_TYPES.map((type) => {
-                const isChecked = filters.employmentType.includes(type);
+                const isChecked = filters.employmentType?.includes(type);
                 return (
                   <label
                     key={type}
@@ -281,7 +611,7 @@ export const JobFilters: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 4. Date Posted Accordion Dropdown */}
+      {/* 6. Date Posted Accordion Dropdown */}
       <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-slate-50/50 transition-colors">
         <button
           type="button"
