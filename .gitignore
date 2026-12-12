@@ -48,3 +48,6 @@ Thumbs.db
 # Testing & Code Coverage
 coverage/
 .nyc_output/
+
+# Local temporary MongoDB data directories
+backend/.tmp_*/

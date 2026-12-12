@@ -2,12 +2,16 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { UserService } from '@backend/services/userService';
 import { SignUpSchema } from '@backend/validations/schemas';
-import { SESSION_COOKIE_NAME } from '@backend/auth/security';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
+import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from '@backend/auth/security';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const clientIp = RateLimitService.extractClientIp(request);
+    await RateLimitService.enforceLimit('auth:register:ip', clientIp, 10, 15 * 60 * 1000);
+
     const body = await request.json();
 
     let validated;
@@ -22,22 +26,29 @@ export async function POST(request: Request) {
     try {
       result = await UserService.registerUser(validated);
     } catch (err: any) {
-      return NextResponse.json({ error: err.message || 'Registration failed' }, { status: 400 });
+      const isExpectedError =
+        err.message?.includes('already exists') || err.message?.includes('Invalid');
+      return NextResponse.json(
+        { error: isExpectedError ? err.message : 'Unable to register account. Please try again.' },
+        { status: 400 }
+      );
     }
 
     const { user, token } = result;
 
     const cookieStore = cookies();
-    cookieStore.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60,
-    });
+    cookieStore.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
 
     return NextResponse.json({ user });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Server error' }, { status: 500 });
+    if (error.code === 'RATE_LIMITED' || error.statusCode === 429) {
+      const retryAfterSec = error.resetMs ? Math.max(1, Math.ceil(error.resetMs / 1000)) : 60;
+      return NextResponse.json(
+        { error: error.message || 'Too many registration attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(retryAfterSec) } }
+      );
+    }
+    console.error('[RegisterAPI] Unexpected error:', error);
+    return NextResponse.json({ error: 'Unable to create account right now.' }, { status: 500 });
   }
 }

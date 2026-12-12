@@ -1,4 +1,5 @@
 export * from './urlHelper';
+export * from './auth/passwordResetEmail';
 export * from './registration/welcomeEmail';
 export * from './onboarding/reminderEmail';
 export * from './onboarding/completedEmail';

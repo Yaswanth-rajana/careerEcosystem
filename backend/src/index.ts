@@ -68,6 +68,7 @@ export * from './services/mentorship/mentorDiscoveryService';
 // Mentor Onboarding & Email Layer
 export * from './services/mentorApplicationService';
 export * from './services/passwordSetupTokenService';
+export * from './services/passwordResetService';
 export * from './services/email/emailService';
 export * from './services/email/zeptoMailProvider';
 export * from './services/email/types';
@@ -95,6 +96,8 @@ export {
   type WorkMode,
   type EmploymentType,
   type ExperienceLevel,
+  type ClassificationOutcome,
+  type JobTaxonomyData,
   type JobSalaryDTO,
   type JobCardDTO,
   type JobDetailDTO,
@@ -111,5 +114,18 @@ export * from './services/jobMatchingService';
 export * from './services/savedJobService';
 export * from './services/applicationService';
 export * from './services/jobExpirationService';
+
+// Job Aggregation & Ingestion Engine (India-focused)
+export * from './services/jobs/types';
+export * from './services/jobs/employerRegistry';
+export * from './services/jobs/indiaGeoValidator';
+export * from './services/jobs/careerDirectionClassifier';
+export * from './services/jobs/experienceLevelClassifier';
+export * from './services/jobs/jobIngestionService';
+export * from './services/jobs/distributedSyncLockService';
+export * from './services/jobs/adapters/greenhouseAdapter';
+export * from './services/jobs/adapters/leverAdapter';
+export * from './services/jobs/adapters/adzunaAdapter';
+export * from './services/jobs/adapters/joobleAdapter';
 
 

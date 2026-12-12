@@ -39,7 +39,7 @@ function renderEmailShell(title: string, bodyContent: string): string {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
       <tr>
         <td style="padding: 28px 32px 20px 32px; border-bottom: 1px solid #f1f5f9;">
-          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </td>
       </tr>
       <tr>
@@ -47,7 +47,7 @@ function renderEmailShell(title: string, bodyContent: string): string {
           ${bodyContent}
           <div style="border-top: 1px solid #e2e8f0; padding-top: 24px; margin-top: 32px;">
             <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Best regards,</p>
-            <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+            <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
             <p style="font-size: 12px; color: #64748b; margin: 0 0 16px 0;">Empowering careers. Connecting possibilities.</p>
             <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.4;">
               This is an automated transactional notification. Please do not reply directly to this message.
@@ -76,7 +76,7 @@ export function renderRescheduleRequestedMentorEmail(params: RescheduleRequested
   const propTime = formatBookingTimeRange(params.proposedStart, params.proposedEnd, safeTimezone);
 
   const greetingName = extractRecipientGreeting(params.mentorName);
-  const subject = `PATHWAY.ECO | Reschedule Request — ${params.studentName}`;
+  const subject = `CONTUNITY.COM | Reschedule Request — ${params.studentName}`;
 
   const reviewUrl =
     params.reviewUrl && params.reviewUrl.trim().length > 0
@@ -192,7 +192,7 @@ Thank you for your timely attention.
 
 Best regards,
 
-PATHWAY.ECO Team
+CONTUNITY.COM Team
 Empowering careers. Connecting possibilities.
 
 This is an automated transactional notification. Please do not reply directly to this message.`;

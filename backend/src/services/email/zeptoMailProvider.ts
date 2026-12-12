@@ -10,14 +10,21 @@ export class ZeptoMailProvider implements IEmailProvider {
   constructor() {
     this.apiKey = process.env.ZEPTOMAIL_SEND_MAIL_TOKEN || process.env.ZEPTOMAIL_API_KEY || process.env.ZEPTO_API_KEY;
     this.fromEmail = process.env.ZEPTOMAIL_FROM_EMAIL || process.env.FROM_EMAIL || process.env.ZEPTO_FROM_EMAIL || 'notify@smven.com';
-    this.fromName = process.env.ZEPTOMAIL_FROM_NAME || process.env.FROM_NAME || 'PATHWAY.ECO Team';
+    this.fromName = process.env.ZEPTOMAIL_FROM_NAME || process.env.FROM_NAME || 'CONTUNITY.COM Team';
     this.bounceAddress = process.env.ZEPTOMAIL_BOUNCE_ADDRESS;
     this.apiUrl = process.env.ZEPTOMAIL_API_URL || 'https://api.zeptomail.in/v1.1/email';
   }
 
   async sendEmail(options: SendEmailOptions): Promise<EmailSendResult> {
-    // If no API key configured, run in graceful simulation mode for local development and test suite
+    // Fail closed in production when ZeptoMail API key is missing; simulate only in dev/test
     if (!this.apiKey) {
+      if (process.env.NODE_ENV === 'production') {
+        console.error('[ZeptoMailProvider] FATAL: ZeptoMail API key is missing in production.');
+        return {
+          success: false,
+          error: 'ZeptoMail API key is not configured.',
+        };
+      }
       console.log(`[ZeptoMailProvider: Simulated Mode] To: ${options.to} | Subject: "${options.subject}" | Template: ${options.templateKey || 'Direct'}`);
       return {
         success: true,

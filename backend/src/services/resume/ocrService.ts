@@ -86,7 +86,8 @@ export class OcrService {
 
     // If available, attempt OCR with strict timeout and page cap
     try {
-      const tesseract = eval('require')('tesseract.js');
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const tesseract = require('tesseract.js');
       const worker = await tesseract.createWorker('eng');
 
       try {

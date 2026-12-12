@@ -2,6 +2,7 @@ import { db } from '../../db/client';
 import { IEmailProvider, EMAIL_TEMPLATES } from './types';
 import { ZeptoMailProvider } from './zeptoMailProvider';
 import {
+  renderPasswordResetEmail,
   renderWelcomeEmail,
   renderDynamicReminderEmail,
   renderProfileCompletedEmail,
@@ -44,7 +45,7 @@ export class EmailService {
     applicationId: string;
     submittedDate?: Date | string;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = 'We received your PATHWAY.ECO Mentor Application';
+    const subject = 'We received your CONTUNITY.COM Mentor Application';
 
     const dateObj = params.submittedDate ? new Date(params.submittedDate) : new Date();
     const submittedDateStr = dateObj.toLocaleDateString('en-US', {
@@ -64,12 +65,12 @@ export class EmailService {
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
         <div style="margin-bottom: 24px;">
-          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
 
         <p style="font-size: 15px; color: #1e293b; margin-top: 0; margin-bottom: 16px;">Hi ${params.name},</p>
 
-        <p style="font-size: 14px; color: #334155; margin-bottom: 16px;">Thank you for your interest in becoming a mentor at PATHWAY.ECO.</p>
+        <p style="font-size: 14px; color: #334155; margin-bottom: 16px;">Thank you for your interest in becoming a mentor at CONTUNITY.COM.</p>
 
         <p style="font-size: 14px; color: #334155; margin-bottom: 24px;">We’re pleased to confirm that we’ve successfully received your mentor application. Our team will review the information you provided, including your professional experience, areas of expertise, and mentorship interests.</p>
 
@@ -91,7 +92,7 @@ export class EmailService {
           </table>
         </div>
 
-        <p style="font-size: 14px; color: #334155; margin-bottom: 24px;">We carefully review every application to ensure that mentors on PATHWAY.ECO can provide meaningful, practical guidance to learners and professionals across our career ecosystem.</p>
+        <p style="font-size: 14px; color: #334155; margin-bottom: 24px;">We carefully review every application to ensure that mentors on CONTUNITY.COM can provide meaningful, practical guidance to learners and professionals across our career ecosystem.</p>
 
         <h3 style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">What happens next?</h3>
 
@@ -107,7 +108,7 @@ export class EmailService {
 
         <div style="margin-bottom: 24px;">
           <p style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;">3. Mentor Onboarding</p>
-          <p style="font-size: 14px; color: #475569; margin: 0 0 12px 0;">If your application is approved, you’ll receive a separate email with instructions to activate your PATHWAY.ECO Mentor account and access the Mentor Portal.</p>
+          <p style="font-size: 14px; color: #475569; margin: 0 0 12px 0;">If your application is approved, you’ll receive a separate email with instructions to activate your CONTUNITY.COM Mentor account and access the Mentor Portal.</p>
         </div>
 
         <p style="font-size: 14px; color: #334155; margin-bottom: 16px;">There’s nothing you need to do at this stage. We’ll keep you updated once there is a decision on your application.</p>
@@ -116,13 +117,13 @@ export class EmailService {
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 24px;">
           <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Warm regards,</p>
-          <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+          <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
           <p style="font-size: 12px; color: #64748b; margin: 0;">Empowering careers. Connecting possibilities.</p>
         </div>
       </div>
     `;
 
-    const textBody = `Hi ${params.name},\n\nThank you for your interest in becoming a mentor at PATHWAY.ECO.\n\nWe’re pleased to confirm that we’ve successfully received your mentor application. Our team will review the information you provided, including your professional experience, areas of expertise, and mentorship interests.\n\nApplication Details\n\nApplication ID: ${params.referenceId}\nStatus: Under Review\nSubmitted On: ${submittedDateStr}\n\nWe carefully review every application to ensure that mentors on PATHWAY.ECO can provide meaningful, practical guidance to learners and professionals across our career ecosystem.\n\nWhat happens next?\n\n1. Application Review\nOur team will review your professional background and mentorship profile.\n\n2. Decision\nOnce the review is complete, we’ll notify you of the outcome by email.\n\n3. Mentor Onboarding\nIf your application is approved, you’ll receive a separate email with instructions to activate your PATHWAY.ECO Mentor account and access the Mentor Portal.\n\nThere’s nothing you need to do at this stage. We’ll keep you updated once there is a decision on your application.\n\nThank you for choosing to share your experience and help others take their next career step.\n\nWarm regards,\nPATHWAY.ECO Team\nEmpowering careers. Connecting possibilities.`;
+    const textBody = `Hi ${params.name},\n\nThank you for your interest in becoming a mentor at CONTUNITY.COM.\n\nWe’re pleased to confirm that we’ve successfully received your mentor application. Our team will review the information you provided, including your professional experience, areas of expertise, and mentorship interests.\n\nApplication Details\n\nApplication ID: ${params.referenceId}\nStatus: Under Review\nSubmitted On: ${submittedDateStr}\n\nWe carefully review every application to ensure that mentors on CONTUNITY.COM can provide meaningful, practical guidance to learners and professionals across our career ecosystem.\n\nWhat happens next?\n\n1. Application Review\nOur team will review your professional background and mentorship profile.\n\n2. Decision\nOnce the review is complete, we’ll notify you of the outcome by email.\n\n3. Mentor Onboarding\nIf your application is approved, you’ll receive a separate email with instructions to activate your CONTUNITY.COM Mentor account and access the Mentor Portal.\n\nThere’s nothing you need to do at this stage. We’ll keep you updated once there is a decision on your application.\n\nThank you for choosing to share your experience and help others take their next career step.\n\nWarm regards,\nCONTUNITY.COM Team\nEmpowering careers. Connecting possibilities.`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -168,7 +169,7 @@ export class EmailService {
     referenceId?: string;
     userId: string;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = 'Your PATHWAY.ECO Mentor Application Has Been Approved 🎉';
+    const subject = 'Your CONTUNITY.COM Mentor Application Has Been Approved 🎉';
     const portalUrl = resolveMentorPortalUrl();
     const appIdDisplay = params.referenceId || params.applicationId;
 
@@ -184,14 +185,14 @@ export class EmailService {
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
         <div style="margin-bottom: 24px;">
-          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
 
         <p style="font-size: 15px; color: #1e293b; margin-top: 0; margin-bottom: 16px;">Hi ${params.name},</p>
 
-        <p style="font-size: 14px; color: #334155; margin-bottom: 16px;">We’re excited to let you know that your application to become a PATHWAY.ECO Mentor has been approved.</p>
+        <p style="font-size: 14px; color: #334155; margin-bottom: 16px;">We’re excited to let you know that your application to become a CONTUNITY.COM Mentor has been approved.</p>
 
-        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin-bottom: 16px;">Welcome to the PATHWAY.ECO mentor community.</p>
+        <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin-bottom: 16px;">Welcome to the CONTUNITY.COM mentor community.</p>
 
         <p style="font-size: 14px; color: #334155; margin-bottom: 24px;">Your experience and expertise can now help students and professionals navigate their career journeys through meaningful, practical mentorship.</p>
 
@@ -248,23 +249,23 @@ export class EmailService {
           <li>View reviews and your mentorship activity</li>
         </ul>
 
-        <p style="font-size: 14px; color: #334155; margin-bottom: 8px;">We’re looking forward to having you as part of the PATHWAY.ECO community.</p>
+        <p style="font-size: 14px; color: #334155; margin-bottom: 8px;">We’re looking forward to having you as part of the CONTUNITY.COM community.</p>
         <p style="font-size: 14px; color: #0f172a; font-weight: 700; margin-bottom: 24px;">Welcome aboard.</p>
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 24px;">
           <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Warm regards,</p>
-          <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+          <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
           <p style="font-size: 12px; color: #64748b; margin: 0 0 16px 0;">Empowering careers. Connecting possibilities.</p>
           <hr style="border: none; border-top: 1px dashed #e2e8f0; margin: 16px 0;" />
           <p style="font-size: 11px; color: #94a3b8; line-height: 1.5; margin: 0;">
-            This is an automated email from PATHWAY.ECO.<br />
+            This is an automated email from CONTUNITY.COM.<br />
             If you did not apply to become a mentor, please contact our support team.
           </p>
         </div>
       </div>
     `;
 
-    const textBody = `Hi ${params.name},\n\nWe’re excited to let you know that your application to become a PATHWAY.ECO Mentor has been approved.\n\nWelcome to the PATHWAY.ECO mentor community.\n\nYour experience and expertise can now help students and professionals navigate their career journeys through meaningful, practical mentorship.\n\nYour Mentor Account\n\nAccount Email: ${params.email}\nApplication ID: ${appIdDisplay}\nMentor Status: Approved\n\nYour Mentor Portal is ready.\n\nGet Started\n\nTo activate your account and access the Mentor Portal, please set a secure password using the link below:\n\n${params.setupUrl}\n\nYour secure account setup link will expire in 24 hours.\n\nOnce your password is set, you can sign in to the Mentor Portal and begin setting up your mentor profile, services, availability, and mentorship offerings.\n\nYour Mentor Journey\n\nOnce you’re inside the portal, you’ll be able to:\n\nComplete your mentor profile\nDefine the mentorship services you offer\nSet your availability\nManage mentorship bookings\nConnect with learners and professionals\nConduct mentorship sessions\nView reviews and your mentorship activity\n\nWe’re looking forward to having you as part of the PATHWAY.ECO community.\n\nWelcome aboard.\n\nWarm regards,\nPATHWAY.ECO Team\nEmpowering careers. Connecting possibilities.\n\nFooter\nThis is an automated email from PATHWAY.ECO.\nIf you did not apply to become a mentor, please contact our support team.`;
+    const textBody = `Hi ${params.name},\n\nWe’re excited to let you know that your application to become a CONTUNITY.COM Mentor has been approved.\n\nWelcome to the CONTUNITY.COM mentor community.\n\nYour experience and expertise can now help students and professionals navigate their career journeys through meaningful, practical mentorship.\n\nYour Mentor Account\n\nAccount Email: ${params.email}\nApplication ID: ${appIdDisplay}\nMentor Status: Approved\n\nYour Mentor Portal is ready.\n\nGet Started\n\nTo activate your account and access the Mentor Portal, please set a secure password using the link below:\n\n${params.setupUrl}\n\nYour secure account setup link will expire in 24 hours.\n\nOnce your password is set, you can sign in to the Mentor Portal and begin setting up your mentor profile, services, availability, and mentorship offerings.\n\nYour Mentor Journey\n\nOnce you’re inside the portal, you’ll be able to:\n\nComplete your mentor profile\nDefine the mentorship services you offer\nSet your availability\nManage mentorship bookings\nConnect with learners and professionals\nConduct mentorship sessions\nView reviews and your mentorship activity\n\nWe’re looking forward to having you as part of the CONTUNITY.COM community.\n\nWelcome aboard.\n\nWarm regards,\nCONTUNITY.COM Team\nEmpowering careers. Connecting possibilities.\n\nFooter\nThis is an automated email from CONTUNITY.COM.\nIf you did not apply to become a mentor, please contact our support team.`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -310,7 +311,7 @@ export class EmailService {
     reason?: string;
     applicationId: string;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = 'Update on your PATHWAY.ECO Mentor Application';
+    const subject = 'Update on your CONTUNITY.COM Mentor Application';
 
     const mergeInfo = {
       name: params.name,
@@ -321,11 +322,11 @@ export class EmailService {
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
         <div style="margin-bottom: 24px;">
-          <span style="font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
         <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px;">Update on Your Application</h2>
         <p style="font-size: 14px; line-height: 1.6; color: #475569;">Hi ${params.name},</p>
-        <p style="font-size: 14px; line-height: 1.6; color: #475569;">Thank you for taking the time to apply to the PATHWAY.ECO Mentor Program. After reviewing your application (Ref: <strong>${params.referenceId}</strong>), we are unable to approve your application at this time.</p>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569;">Thank you for taking the time to apply to the CONTUNITY.COM Mentor Program. After reviewing your application (Ref: <strong>${params.referenceId}</strong>), we are unable to approve your application at this time.</p>
         
         ${params.reason ? `
         <div style="margin: 20px 0; padding: 16px; background-color: #f8fafc; border-radius: 8px; border-left: 4px solid #94a3b8;">
@@ -336,11 +337,11 @@ export class EmailService {
         <p style="font-size: 14px; line-height: 1.6; color: #475569;">We receive a large volume of applications from talented professionals. Our current roster focuses on specific demand clusters across student cohorts. We encourage you to re-apply in the future as mentorship needs expand.</p>
         
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
-        <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">We wish you the very best in your professional journey.<br />PATHWAY.ECO Team</p>
+        <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">We wish you the very best in your professional journey.<br />CONTUNITY.COM Team</p>
       </div>
     `;
 
-    const textBody = `Hi ${params.name},\n\nThank you for applying to the PATHWAY.ECO Mentor Program (Ref: ${params.referenceId}). After careful consideration, we are unable to approve your application at this time.\n\n${params.reason ? `Feedback: ${params.reason}\n\n` : ''}We wish you the best in your career pursuits.\n\nRegards,\nPATHWAY.ECO Team`;
+    const textBody = `Hi ${params.name},\n\nThank you for applying to the CONTUNITY.COM Mentor Program (Ref: ${params.referenceId}). After careful consideration, we are unable to approve your application at this time.\n\n${params.reason ? `Feedback: ${params.reason}\n\n` : ''}We wish you the best in your career pursuits.\n\nRegards,\nCONTUNITY.COM Team`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -386,18 +387,18 @@ export class EmailService {
     applicationId: string;
     userId?: string | null;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = `We’ve Received Your PATHWAY.ECO Employer Application — ${params.referenceId}`;
+    const subject = `We’ve Received Your CONTUNITY.COM Employer Application — ${params.referenceId}`;
 
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 32px 28px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
         <div style="margin-bottom: 28px;">
-          <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #0f172a; text-transform: uppercase;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #0f172a; text-transform: uppercase;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
 
         <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 18px; letter-spacing: -0.3px; line-height: 1.3;">Your employer application has been received</h1>
 
         <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 14px;">Hi ${params.name},</p>
-        <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 14px;">Thank you for your interest in hiring talent through PATHWAY.ECO for <strong>${params.companyName}</strong>.</p>
+        <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 14px;">Thank you for your interest in hiring talent through CONTUNITY.COM for <strong>${params.companyName}</strong>.</p>
         <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 24px;">We’ve successfully received your employer application and the information submitted during registration. Our team will review your company and professional details as part of our verification process.</p>
 
         <div style="margin: 24px 0; padding: 18px 20px; background-color: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
@@ -432,7 +433,7 @@ export class EmailService {
 
           <div style="margin-bottom: 0;">
             <p style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 3px 0;">03 — Employer Portal Access</p>
-            <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">If your application is approved, you’ll receive a separate email with a secure account activation link for the PATHWAY.ECO Employer Portal.</p>
+            <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">If your application is approved, you’ll receive a separate email with a secure account activation link for the CONTUNITY.COM Employer Portal.</p>
           </div>
         </div>
 
@@ -441,17 +442,17 @@ export class EmailService {
         </div>
 
         <p style="font-size: 14px; color: #475569; margin-top: 0; margin-bottom: 12px;">We’ll notify you by email once there is an update regarding your application.</p>
-        <p style="font-size: 14px; color: #475569; margin-top: 0; margin-bottom: 24px;">Thank you for choosing PATHWAY.ECO to connect with skilled and career-ready talent.</p>
+        <p style="font-size: 14px; color: #475569; margin-top: 0; margin-bottom: 24px;">Thank you for choosing CONTUNITY.COM to connect with skilled and career-ready talent.</p>
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 28px;">
           <p style="font-size: 14px; font-weight: 600; color: #0f172a; margin: 0 0 2px 0;">Warm regards,</p>
-          <p style="font-size: 14px; color: #475569; margin: 0 0 16px 0;">PATHWAY.ECO Employer Team</p>
+          <p style="font-size: 14px; color: #475569; margin: 0 0 16px 0;">CONTUNITY.COM Employer Team</p>
           <p style="font-size: 12px; color: #94a3b8; margin: 0; line-height: 1.5;">Connecting companies with talent ready to grow.</p>
         </div>
       </div>
     `;
 
-    const textBody = `PATHWAY.ECO\n\nYour employer application has been received\n\nHi ${params.name},\n\nThank you for your interest in hiring talent through PATHWAY.ECO for ${params.companyName}.\n\nWe’ve successfully received your employer application and the information submitted during registration. Our team will review your company and professional details as part of our verification process.\n\nApplication Reference\n${params.referenceId}\n\nCurrent Status\nPending Review\n\nWhat happens next?\n\n01 — Application Review\nOur team will review your company information and work email to verify your employer profile.\n\n02 — Verification\nOnce your application has been reviewed, we’ll confirm your employer account status.\n\n03 — Employer Portal Access\nIf your application is approved, you’ll receive a separate email with a secure account activation link for the PATHWAY.ECO Employer Portal.\n\nNo action is required from you at this time.\n\nWe’ll notify you by email once there is an update regarding your application.\n\nThank you for choosing PATHWAY.ECO to connect with skilled and career-ready talent.\n\nWarm regards,\nPATHWAY.ECO Employer Team\n\nConnecting companies with talent ready to grow.`;
+    const textBody = `CONTUNITY.COM\n\nYour employer application has been received\n\nHi ${params.name},\n\nThank you for your interest in hiring talent through CONTUNITY.COM for ${params.companyName}.\n\nWe’ve successfully received your employer application and the information submitted during registration. Our team will review your company and professional details as part of our verification process.\n\nApplication Reference\n${params.referenceId}\n\nCurrent Status\nPending Review\n\nWhat happens next?\n\n01 — Application Review\nOur team will review your company information and work email to verify your employer profile.\n\n02 — Verification\nOnce your application has been reviewed, we’ll confirm your employer account status.\n\n03 — Employer Portal Access\nIf your application is approved, you’ll receive a separate email with a secure account activation link for the CONTUNITY.COM Employer Portal.\n\nNo action is required from you at this time.\n\nWe’ll notify you by email once there is an update regarding your application.\n\nThank you for choosing CONTUNITY.COM to connect with skilled and career-ready talent.\n\nWarm regards,\nCONTUNITY.COM Employer Team\n\nConnecting companies with talent ready to grow.`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -491,19 +492,19 @@ export class EmailService {
     referenceId: string;
     userId: string;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = `Your PATHWAY.ECO Employer Account Has Been Approved`;
+    const subject = `Your CONTUNITY.COM Employer Account Has Been Approved`;
 
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 32px 28px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
         <div style="margin-bottom: 28px;">
-          <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #0f172a; text-transform: uppercase;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #0f172a; text-transform: uppercase;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
 
         <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 18px; letter-spacing: -0.3px; line-height: 1.3;">Your employer account is ready</h1>
 
         <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 14px;">Hi ${params.name},</p>
         <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 14px;">We’re pleased to let you know that your employer application for <strong>${params.companyName}</strong> has been approved.</p>
-        <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 24px;">Your PATHWAY.ECO Employer Portal is now ready. From your employer workspace, you’ll be able to create opportunities, manage applications, review candidates, and build your hiring pipeline.</p>
+        <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 24px;">Your CONTUNITY.COM Employer Portal is now ready. From your employer workspace, you’ll be able to create opportunities, manage applications, review candidates, and build your hiring pipeline.</p>
 
         <div style="margin: 28px 0; padding: 22px 24px; background-color: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; text-align: left;">
           <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 8px 0;">Activate your account</h2>
@@ -561,23 +562,23 @@ export class EmailService {
           </div>
         </div>
 
-        <p style="font-size: 14px; color: #475569; margin-top: 24px; margin-bottom: 24px;">We look forward to helping you connect with the right talent through PATHWAY.ECO.</p>
+        <p style="font-size: 14px; color: #475569; margin-top: 24px; margin-bottom: 24px;">We look forward to helping you connect with the right talent through CONTUNITY.COM.</p>
 
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 28px;">
           <p style="font-size: 14px; font-weight: 600; color: #0f172a; margin: 0 0 2px 0;">Warm regards,</p>
-          <p style="font-size: 14px; color: #475569; margin: 0 0 16px 0;">PATHWAY.ECO Employer Team</p>
+          <p style="font-size: 14px; color: #475569; margin: 0 0 16px 0;">CONTUNITY.COM Employer Team</p>
           <p style="font-size: 12px; color: #94a3b8; margin: 0; line-height: 1.5;">Connecting companies with talent ready to grow.</p>
         </div>
 
         <div style="border-top: 1px solid #f1f5f9; padding-top: 16px; margin-top: 24px; font-size: 11px; color: #94a3b8; line-height: 1.6;">
-          <p style="margin: 0 0 4px 0; font-weight: 700; color: #64748b;">PATHWAY.ECO</p>
-          <p style="margin: 0 0 6px 0;">&copy; 2026 PATHWAY.ECO. All rights reserved.</p>
+          <p style="margin: 0 0 4px 0; font-weight: 700; color: #64748b;">CONTUNITY.COM</p>
+          <p style="margin: 0 0 6px 0;">&copy; 2026 CONTUNITY.COM. All rights reserved.</p>
           <p style="margin: 0;">Privacy &bull; Terms &bull; Support</p>
         </div>
       </div>
     `;
 
-    const textBody = `PATHWAY.ECO\n\nYour employer account is ready\n\nHi ${params.name},\n\nWe’re pleased to let you know that your employer application for ${params.companyName} has been approved.\n\nYour PATHWAY.ECO Employer Portal is now ready. From your employer workspace, you’ll be able to create opportunities, manage applications, review candidates, and build your hiring pipeline.\n\nActivate your account\n\nTo get started, set a secure password using the button below.\n\n${params.setupUrl}\n\nYour secure account activation link is valid for 24 hours and can only be used once.\n\nIf the link expires, you can request a new activation link from the Employer Portal sign-in page.\n\nYour account\n\nAccount email\n${params.email}\n\nApplication reference\n${params.referenceId}\n\nAccount status\nApproved\n\nWhat's next?\n\nOnce your account is activated, you can:\n\n01 — Complete your company profile\nAdd your company information, branding, and hiring details.\n\n02 — Create your first opportunity\nPublish a job and define the skills and requirements you're looking for.\n\n03 — Manage your hiring pipeline\nReview applications, assess candidates, schedule interviews, and move candidates through your hiring process.\n\nWe look forward to helping you connect with the right talent through PATHWAY.ECO.\n\nWarm regards,\nPATHWAY.ECO Employer Team\n\nConnecting companies with talent ready to grow.\n\n---\nPATHWAY.ECO\n© 2026 PATHWAY.ECO. All rights reserved.\nPrivacy · Terms · Support`;
+    const textBody = `CONTUNITY.COM\n\nYour employer account is ready\n\nHi ${params.name},\n\nWe’re pleased to let you know that your employer application for ${params.companyName} has been approved.\n\nYour CONTUNITY.COM Employer Portal is now ready. From your employer workspace, you’ll be able to create opportunities, manage applications, review candidates, and build your hiring pipeline.\n\nActivate your account\n\nTo get started, set a secure password using the button below.\n\n${params.setupUrl}\n\nYour secure account activation link is valid for 24 hours and can only be used once.\n\nIf the link expires, you can request a new activation link from the Employer Portal sign-in page.\n\nYour account\n\nAccount email\n${params.email}\n\nApplication reference\n${params.referenceId}\n\nAccount status\nApproved\n\nWhat's next?\n\nOnce your account is activated, you can:\n\n01 — Complete your company profile\nAdd your company information, branding, and hiring details.\n\n02 — Create your first opportunity\nPublish a job and define the skills and requirements you're looking for.\n\n03 — Manage your hiring pipeline\nReview applications, assess candidates, schedule interviews, and move candidates through your hiring process.\n\nWe look forward to helping you connect with the right talent through CONTUNITY.COM.\n\nWarm regards,\nCONTUNITY.COM Employer Team\n\nConnecting companies with talent ready to grow.\n\n---\nCONTUNITY.COM\n© 2026 CONTUNITY.COM. All rights reserved.\nPrivacy · Terms · Support`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -616,16 +617,16 @@ export class EmailService {
     applicationId: string;
     reason?: string | null;
   }): Promise<{ success: boolean; deliveryId?: string }> {
-    const subject = `Update on your PATHWAY.ECO Employer Application (${params.companyName})`;
+    const subject = `Update on your CONTUNITY.COM Employer Application (${params.companyName})`;
 
     const htmlBody = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
         <div style="margin-bottom: 24px;">
-          <span style="font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+          <span style="font-size: 18px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
         </div>
         <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px;">Employer Application Status</h2>
         <p style="font-size: 14px; line-height: 1.6; color: #475569;">Hi ${params.name},</p>
-        <p style="font-size: 14px; line-height: 1.6; color: #475569;">Thank you for your interest in hiring through PATHWAY.ECO for <strong>${params.companyName}</strong>. After reviewing your application (Ref: <strong>${params.referenceId}</strong>), we are unable to approve your employer profile at this time.</p>
+        <p style="font-size: 14px; line-height: 1.6; color: #475569;">Thank you for your interest in hiring through CONTUNITY.COM for <strong>${params.companyName}</strong>. After reviewing your application (Ref: <strong>${params.referenceId}</strong>), we are unable to approve your employer profile at this time.</p>
         ${params.reason ? `
         <div style="margin: 20px 0; padding: 16px; background-color: #f8fafc; border-radius: 8px; border-left: 4px solid #94a3b8;">
           <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Review Note</div>
@@ -633,11 +634,11 @@ export class EmailService {
         </div>` : ''}
         <p style="font-size: 14px; line-height: 1.6; color: #475569;">If you believe this decision was made in error or if your business details have updated, please feel free to reach out to our verification team.</p>
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
-        <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">PATHWAY.ECO Team</p>
+        <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">CONTUNITY.COM Team</p>
       </div>
     `;
 
-    const textBody = `Hi ${params.name},\n\nThank you for applying to hire on PATHWAY.ECO for ${params.companyName} (Ref: ${params.referenceId}). We are unable to approve your application at this time.\n\n${params.reason ? `Feedback: ${params.reason}\n\n` : ''}Regards,\nPATHWAY.ECO Team`;
+    const textBody = `Hi ${params.name},\n\nThank you for applying to hire on CONTUNITY.COM for ${params.companyName} (Ref: ${params.referenceId}). We are unable to approve your application at this time.\n\n${params.reason ? `Feedback: ${params.reason}\n\n` : ''}Regards,\nCONTUNITY.COM Team`;
 
     const sendResult = await this.provider.sendEmail({
       to: params.email,
@@ -1010,7 +1011,7 @@ export class EmailService {
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
           <div style="margin-bottom: 24px;">
-            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
           </div>
           <p style="font-size: 15px; margin-top: 0;">Hi ${params.recruiterName},</p>
           <p style="font-size: 14px; color: #334155;">A new candidate, <strong>${params.candidateName}</strong>, just applied for <strong>${params.jobTitle}</strong> at <strong>${params.companyName}</strong>.</p>
@@ -1019,8 +1020,8 @@ export class EmailService {
             <p style="margin: 0 0 8px 0;"><strong>Role:</strong> ${params.jobTitle}</p>
             <p style="margin: 0;"><strong>Application ID:</strong> ${params.applicationId}</p>
           </div>
-          <p style="font-size: 13px; color: #64748b;">You can evaluate this candidate and manage your pipeline in the PATHWAY.ECO Recruiter Portal.</p>
-          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>PATHWAY.ECO Team</p>
+          <p style="font-size: 13px; color: #64748b;">You can evaluate this candidate and manage your pipeline in the CONTUNITY.COM Recruiter Portal.</p>
+          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>CONTUNITY.COM Team</p>
         </div>
       `;
 
@@ -1056,13 +1057,13 @@ export class EmailService {
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
           <div style="margin-bottom: 24px;">
-            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
           </div>
           <p style="font-size: 15px; margin-top: 0;">Hi ${params.candidateName},</p>
           <p style="font-size: 14px; color: #334155;">The hiring team at <strong>${params.companyName}</strong> has updated your application status for <strong>${params.jobTitle}</strong> to <strong>${formattedStatus}</strong>.</p>
           ${params.feedback ? `<div style="margin: 20px 0; padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px;"><p style="margin: 0; color: #334155;"><strong>Message from hiring team:</strong> ${params.feedback}</p></div>` : ''}
-          <p style="font-size: 13px; color: #64748b;">Visit your PATHWAY.ECO Applications portal for any next steps or interview schedules.</p>
-          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>PATHWAY.ECO Team</p>
+          <p style="font-size: 13px; color: #64748b;">Visit your CONTUNITY.COM Applications portal for any next steps or interview schedules.</p>
+          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>CONTUNITY.COM Team</p>
         </div>
       `;
 
@@ -1145,7 +1146,7 @@ export class EmailService {
       const html = `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
           <div style="margin-bottom: 24px;">
-            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+            <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
           </div>
           <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 16px 0;">New Interview Scheduled</h2>
           <p style="font-size: 14px; color: #334155; margin: 0 0 16px 0;">Hi ${params.interviewerName},</p>
@@ -1158,7 +1159,7 @@ export class EmailService {
             ${params.meetingUrl ? `<p style="margin: 0;"><strong>Meeting Link:</strong> <a href="${params.meetingUrl}" style="color: #2563eb;">${params.meetingUrl}</a></p>` : ''}
           </div>
           <p style="font-size: 13px; color: #64748b;">Please review the candidate's profile and submit your evaluation notes in the Recruiter Portal after completing the session.</p>
-          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>PATHWAY.ECO Team</p>
+          <p style="font-size: 13px; color: #64748b; margin-top: 24px;">Best regards,<br/>CONTUNITY.COM Team</p>
         </div>
       `;
 
@@ -1743,6 +1744,60 @@ export class EmailService {
       console.error(`[EmailService] Error dispatching candidate cancellation email:`, err.message);
       return { success: false, error: err.message };
     }
+  }
+
+  /**
+   * Dispatches a single-use password reset email via ZeptoMail and records delivery audit state.
+   */
+  static async sendPasswordResetEmail(params: {
+    userId: string;
+    name: string;
+    email: string;
+    resetUrl: string;
+    expiresInMinutes?: number;
+  }): Promise<{ success: boolean; deliveryId?: string; messageId?: string; error?: string }> {
+    const firstName = (params.name || '').trim().split(/\s+/)[0] || 'there';
+    const expiresInMinutes = params.expiresInMinutes ?? 30;
+    const { subject, html, text } = renderPasswordResetEmail({
+      firstName,
+      resetUrl: params.resetUrl,
+      expiresInMinutes,
+    });
+
+    const sendResult = await this.provider.sendEmail({
+      to: params.email,
+      toName: params.name,
+      subject,
+      templateKey: EMAIL_TEMPLATES.PASSWORD_RESET,
+      htmlBody: html,
+      textBody: text,
+    });
+
+    const delivery = await (db as any).emailDelivery
+      .create({
+        data: {
+          eventType: 'PASSWORD_RESET',
+          recipient: params.email.toLowerCase(),
+          referenceType: 'USER',
+          referenceId: params.userId,
+          provider: 'ZEPTOMAIL',
+          status: sendResult.success ? (sendResult.simulated ? 'SIMULATED' : 'SENT') : 'FAILED',
+          providerMessageId: sendResult.messageId || null,
+          lastError: sendResult.error || null,
+          sentAt: sendResult.success ? new Date() : null,
+        },
+      })
+      .catch((err: any) => {
+        console.error('[EmailService] Failed to record PASSWORD_RESET EmailDelivery:', err);
+        return null;
+      });
+
+    return {
+      success: sendResult.success,
+      deliveryId: delivery?.id,
+      messageId: sendResult.messageId,
+      error: sendResult.error,
+    };
   }
 }
 

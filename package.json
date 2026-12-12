@@ -10,10 +10,10 @@
     "recruiter"
   ],
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
-    "dev:admin": "npm --prefix admin run dev",
-    "dev:mentor": "npm --prefix mentor run dev",
-    "dev:recruiter": "npm --prefix recruiter run dev",
+    "dev": "DEPLOYMENT_ENV=staging npm --prefix frontend run dev",
+    "dev:admin": "DEPLOYMENT_ENV=staging npm --prefix admin run dev",
+    "dev:mentor": "DEPLOYMENT_ENV=staging npm --prefix mentor run dev",
+    "dev:recruiter": "DEPLOYMENT_ENV=staging npm --prefix recruiter run dev",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
     "build:admin": "npm --prefix admin run build",
@@ -21,8 +21,11 @@
     "build:recruiter": "npm --prefix recruiter run build",
     "build": "npm run db:generate && npm run db:push && npm run build:backend && npm run build:frontend && npm run build:admin && npm run build:mentor && npm run build:recruiter",
     "db:push": "npm --prefix backend run db:push",
-    "db:generate": "npm --prefix backend run db:generate",
-    "db:studio": "npm --prefix backend run db:studio"
+    "prisma": "node backend/scripts/guard-schema-sync.js --cli-wrapper prisma",
+    "db:generate": "npm --prefix backend run db:generate && cp -r backend/node_modules/.prisma/client/* node_modules/.prisma/client/ && cp -r backend/node_modules/.prisma/client/* frontend/node_modules/.prisma/client/",
+    "db:studio": "npm --prefix backend run db:studio",
+    "test": "npm --prefix backend run test",
+    "test:phase0": "NODE_ENV=test TEST_DATABASE_URL=mongodb://localhost:27017/test_isolated ./node_modules/.bin/sucrase-node frontend/src/lib/careers/__tests__/phase0-production-safety.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0"

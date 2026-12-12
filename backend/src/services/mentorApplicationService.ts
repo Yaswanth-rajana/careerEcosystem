@@ -187,7 +187,7 @@ export class MentorApplicationService {
       referenceId: application.referenceId,
       status: application.status,
       createdAt: application.createdAt.toISOString(),
-      message: 'Thank you for your interest in becoming a PATHWAY.ECO mentor. Your application has been received.',
+      message: 'Thank you for your interest in becoming a CONTUNITY.COM mentor. Your application has been received.',
       application: {
         id: application.id,
         referenceId: application.referenceId,

@@ -3,9 +3,11 @@ import { cookies } from 'next/headers';
 import { UserService } from '@backend/services/userService';
 import { OnboardingService } from '@backend/services/onboardingService';
 import { FileValidationService } from '@backend/services/tools/file-validation-service';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
 import { SESSION_COOKIE_NAME } from '@backend/auth/security';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -25,6 +27,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized session' }, { status: 401 });
     }
 
+    await RateLimitService.enforceLimit('resume:onboarding', user.id, 10, 15 * 60 * 1000);
+
     const formData = await request.formData();
     const file = formData.get('resume') as File | null;
 
@@ -34,60 +38,37 @@ export async function POST(request: Request) {
     }
 
     console.log(`[Resume Upload] file received: name="${file.name}", size=${file.size} bytes, type="${file.type}"`);
-    console.log('[Resume Upload] file validation started');
-
-    if (file.size > MAX_FILE_SIZE) {
-      console.warn(`[Resume Upload] Rejected: file size (${file.size} bytes) exceeds limit (${MAX_FILE_SIZE} bytes)`);
-      return NextResponse.json({ error: 'File size exceeds 10MB limit.' }, { status: 400 });
-    }
-
-    const extension = FileValidationService.getExtension(file.name);
-
-    if (extension === 'doc' || file.type === 'application/msword') {
-      console.warn(`[Resume Upload] Rejected: legacy .doc file ("${file.name}")`);
-      return NextResponse.json(
-        { error: 'Legacy .doc format is not supported. Please upload a PDF, DOCX, or TXT file.' },
-        { status: 400 }
-      );
-    }
-
-    const allowedExtensions = ['pdf', 'docx', 'txt'];
-    const allowedMimeTypes = [
-      'application/pdf',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'text/plain',
-    ];
-
-    if (!allowedExtensions.includes(extension) && !allowedMimeTypes.includes(file.type)) {
-      console.warn(`[Resume Upload] Rejected: unsupported extension ".${extension}" or MIME "${file.type}"`);
-      return NextResponse.json(
-        { error: 'Invalid file format. Only PDF, DOCX, and TXT files are allowed.' },
-        { status: 400 }
-      );
-    }
+    FileValidationService.validateResumeFileSize(file.size, MAX_FILE_SIZE);
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // MAGIC-BYTE SIGNATURE VALIDATION
-    try {
-      FileValidationService.validateFileSignature(buffer, extension);
-      console.log('[Resume Upload] file signature validation passed');
-    } catch (valErr: any) {
-      console.warn(`[Resume Upload] Rejected: file signature mismatch for extension ".${extension}" - ${valErr.message}`);
-      return NextResponse.json(
-        { error: valErr.userMessage || valErr.message || 'The file contents do not match the expected file type.' },
-        { status: 400 }
-      );
-    }
+    const validated = FileValidationService.validateResumeUpload(
+      file.name,
+      file.type,
+      buffer,
+      MAX_FILE_SIZE
+    );
 
     console.log('[Resume Upload] onboarding processing started');
-    const result = await OnboardingService.processResumeUpload(user.id, buffer, file.name, file.type);
+    const result = await OnboardingService.processResumeUpload(
+      user.id,
+      buffer,
+      validated.sanitizedFilename,
+      validated.mimeType
+    );
     console.log(`[Resume Upload] completed: created resume record ${result.resumeId}`);
 
     return NextResponse.json(result);
   } catch (error: any) {
     console.error('[Resume Upload] Processing error:', error.message || error);
+
+    if (error.code === 'RATE_LIMITED' || error.statusCode === 429) {
+      return NextResponse.json(
+        { error: error.message || 'Too many resume uploads. Please try again later.' },
+        { status: 429 }
+      );
+    }
 
     const isClientError =
       error.statusCode === 400 ||

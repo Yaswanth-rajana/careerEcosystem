@@ -160,7 +160,7 @@ export class MockConversionProvider implements ConversionProvider {
     const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
     const page = pdfDoc.addPage([600, 800]);
 
-    page.drawText(`PATHWAY.ECO Converted Document`, {
+    page.drawText(`CONTUNITY.COM Converted Document`, {
       x: 50,
       y: 730,
       size: 20,
@@ -192,7 +192,7 @@ export class MockConversionProvider implements ConversionProvider {
       color: rgb(0.5, 0.5, 0.5),
     });
 
-    page.drawText(`Converted successfully via PATHWAY.ECO Serverless Engine.`, {
+    page.drawText(`Converted successfully via CONTUNITY.COM Serverless Engine.`, {
       x: 50,
       y: 600,
       size: 12,

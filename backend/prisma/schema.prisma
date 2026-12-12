@@ -329,6 +329,11 @@ model Job {
   salaryCurrency   String?          @default("INR")
   salaryPeriod     String?          @default("YEAR") // YEAR, MONTH, HOUR
   description      String
+  descriptionHtml  String?
+  descriptionSource String?
+  descriptionFetchedAt DateTime?
+  descriptionCompleteness String?        // FULL, PARTIAL, UNKNOWN
+  descriptionLastUpdatedAt DateTime?
   responsibilities String[]         @default([])
   requirements     String[]         @default([])
   niceToHave       String[]         @default([])
@@ -341,6 +346,33 @@ model Job {
   expiresAt        DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+
+  // Sourcing & Provenance
+  source                   String           @default("DIRECT") // DIRECT, GREENHOUSE, LEVER, ADZUNA, JOOBLE
+  externalId               String?
+  applyUrl                 String?
+  sourceBoardToken         String?
+
+  // India-Only Geographic Verification
+  country                  String           @default("India")
+  city                     String?
+  state                    String?
+  isRemoteIndia            Boolean          @default(false)
+
+  // PATHWAY.ECO Career Direction Taxonomy
+  careerDirection          String?          // e.g. "cloud-engineer", "devops-engineer"
+  careerDirectionMatchScore Float?
+
+  // Sync Reconciliation
+  consecutiveMissingSyncs  Int              @default(0)
+  lastSyncedAt             DateTime?
+
+  // Phase 3 Gate 2: Taxonomy Persistence
+  primaryCategory          String?
+  primarySpecialization    String?
+  secondarySpecializations String[]         @default([])
+  confidence               Float?
+  classificationOutcome    String?
 
   companyRef       Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
   createdById      String?          @db.ObjectId
@@ -356,6 +388,11 @@ model Job {
   @@index([workMode])
   @@index([employmentType])
   @@index([experienceLevel])
+  @@index([source, externalId])
+  @@index([careerDirection])
+  @@index([city])
+  @@index([state])
+  @@index([isRemoteIndia])
 }
 
 model SavedJob {

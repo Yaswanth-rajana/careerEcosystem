@@ -117,7 +117,7 @@ export class RecruiterAuthService {
     }
 
     if (!recruiterProfile) {
-      throw new RecruiterAuthError('Forbidden. No recruiter profile exists for this account. Please apply to hire on PATHWAY.ECO.', 403);
+      throw new RecruiterAuthError('Forbidden. No recruiter profile exists for this account. Please apply to hire on CONTUNITY.COM.', 403);
     }
 
     if (recruiterProfile.status !== 'ACTIVE') {

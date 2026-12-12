@@ -118,20 +118,29 @@ export class PasswordSetupTokenService {
     // Hash password with bcrypt salt rounds = 12
     const passwordHash = await hashPassword(newPassword);
 
-    // Atomically update user and mark token consumed
-    await db.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash,
-        mustChangePassword: false,
-      },
-    });
+    // Atomically claim the unused token and update the user's password in one transaction
+    await db.$transaction(async (tx) => {
+      const claim = await tx.passwordSetupToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          usedAt: null,
+        },
+        data: {
+          usedAt: new Date(),
+        },
+      });
 
-    await db.passwordSetupToken.update({
-      where: { id: tokenRecord.id },
-      data: {
-        usedAt: new Date(),
-      },
+      if (claim.count === 0) {
+        throw new Error('This setup link has already been used.');
+      }
+
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash,
+          mustChangePassword: false,
+        },
+      });
     });
 
     // Create active session

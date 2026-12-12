@@ -12,6 +12,12 @@ export interface CreateAuditLogParams {
   ipAddress?: string | null;
 }
 
+export const SYSTEM_AUDIT_ACTOR = {
+  actorId: '000000000000000000000000',
+  actorEmail: 'system-ingestion@pathway.eco',
+  actorName: 'System Ingestion Pipeline',
+} as const;
+
 export interface ListAuditLogsParams {
   page?: number;
   limit?: number;
@@ -56,6 +62,38 @@ export class AuditService {
       console.error('[AuditService.log] Failed to create audit log:', err);
       // Non-blocking in case of audit failure, but logged to stderr
     }
+  }
+
+  /**
+   * Records a mandatory audit log entry.
+   * Throws on failure to ensure critical audit events (e.g. Stage A review rationale)
+   * are never silently lost or left unexplained.
+   */
+  static async logMandatory(params: CreateAuditLogParams): Promise<void> {
+    let sanitizedDetails: string | null = null;
+    if (params.details) {
+      const copy = { ...params.details };
+      // Strip sensitive fields
+      delete copy.password;
+      delete copy.passwordHash;
+      delete copy.token;
+      delete copy.sessionToken;
+      delete copy.secret;
+      sanitizedDetails = JSON.stringify(copy);
+    }
+
+    await db.auditLog.create({
+      data: {
+        actorId: params.actorId,
+        actorEmail: params.actorEmail,
+        actorName: params.actorName,
+        action: params.action,
+        resourceType: params.resourceType,
+        resourceId: params.resourceId,
+        details: sanitizedDetails,
+        ipAddress: params.ipAddress || null,
+      },
+    });
   }
 
   /**

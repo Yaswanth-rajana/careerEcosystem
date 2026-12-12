@@ -54,13 +54,38 @@ export async function GET(
     });
 
     const storage = StorageFactory.getProvider();
+    const wantsSignedUrl = request.nextUrl.searchParams.get('mode') === 'signed';
 
-    // 5. Try to serve the original submitted resume file from storage provider
+    // 5. Try to serve the original submitted resume file from private storage provider
     if (resumeId && resumeFilename) {
-      const storageKey = `resumes/${resumeId}/${resumeFilename}`;
-      if (await storage.exists(storageKey)) {
-        const fileBuffer = await storage.download(storageKey);
+      const primaryKey = `resumes/${resumeId}/${resumeFilename}`;
+      const altKey =
+        submittedResume?.filename && submittedResume.filename !== resumeFilename
+          ? `resumes/${submittedResume.id}/${submittedResume.filename}`
+          : null;
+
+      let matchedKey: string | null = null;
+      if (await storage.exists(primaryKey)) {
+        matchedKey = primaryKey;
+      } else if (altKey && (await storage.exists(altKey))) {
+        matchedKey = altKey;
+      }
+
+      if (matchedKey) {
         const safeName = resumeFilename.replace(/[^a-zA-Z0-9._-]/g, '_');
+        if (wantsSignedUrl && typeof storage.getSignedDownloadUrl === 'function') {
+          const signedUrl = await storage.getSignedDownloadUrl(matchedKey, 300);
+          if (signedUrl) {
+            return NextResponse.json({
+              success: true,
+              signedUrl,
+              expiresInSeconds: 300,
+              filename: safeName,
+            });
+          }
+        }
+
+        const fileBuffer = await storage.download(matchedKey);
         return new NextResponse(fileBuffer as any, {
           headers: {
             'Content-Type': resumeFileType,
@@ -68,22 +93,6 @@ export async function GET(
             'Cache-Control': 'private, no-cache, no-store, must-revalidate',
           },
         });
-      }
-
-      // Check alternate storage key if submittedResume filename differed from application snapshot
-      if (submittedResume?.filename && submittedResume.filename !== resumeFilename) {
-        const altStorageKey = `resumes/${submittedResume.id}/${submittedResume.filename}`;
-        if (await storage.exists(altStorageKey)) {
-          const fileBuffer = await storage.download(altStorageKey);
-          const safeName = resumeFilename.replace(/[^a-zA-Z0-9._-]/g, '_');
-          return new NextResponse(fileBuffer as any, {
-            headers: {
-              'Content-Type': resumeFileType,
-              'Content-Disposition': `inline; filename="${safeName}"`,
-              'Cache-Control': 'private, no-cache, no-store, must-revalidate',
-            },
-          });
-        }
       }
     }
 

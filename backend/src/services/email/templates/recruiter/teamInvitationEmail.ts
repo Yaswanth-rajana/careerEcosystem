@@ -98,8 +98,8 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
   const safeAcceptUrl = escapeHtml(acceptUrl);
   const safeMessage = personalMessage ? escapeHtml(personalMessage) : null;
 
-  const subject = `Invitation to join ${companyName} on PATHWAY.ECO`;
-  const heading = `You're invited to join ${safeCompany} on PATHWAY.ECO`;
+  const subject = `Invitation to join ${companyName} on CONTUNITY.COM`;
+  const heading = `You're invited to join ${safeCompany} on CONTUNITY.COM`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -117,7 +117,7 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
           <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
               <td>
-                <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; text-decoration: none;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+                <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; text-decoration: none;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
               </td>
             </tr>
           </table>
@@ -139,7 +139,7 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
 
           <!-- Core Invitation Message -->
           <p style="margin: 0 0 14px 0; font-size: 14px; line-height: 1.6; color: #334155;">
-            <strong>${safeInviter}</strong> has invited you to join the <strong>${safeCompany}</strong> recruitment team on PATHWAY.ECO as a <strong>${safeRoleDisplayName}</strong>.
+            <strong>${safeInviter}</strong> has invited you to join the <strong>${safeCompany}</strong> recruitment team on CONTUNITY.COM as a <strong>${safeRoleDisplayName}</strong>.
           </p>
 
           <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 1.6; color: #475569;">
@@ -185,7 +185,7 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
           <!-- Sign-off -->
           <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #475569;">
             Best regards,<br>
-            <strong style="color: #0f172a;">The PATHWAY.ECO Team</strong>
+            <strong style="color: #0f172a;">The CONTUNITY.COM Team</strong>
           </p>
         </td>
       </tr>
@@ -209,7 +209,7 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
   const textLines: string[] = [
     `Hi ${greetingName},`,
     '',
-    `${inviterName} has invited you to join the ${companyName} recruitment team on PATHWAY.ECO as a ${roleDisplayName}.`,
+    `${inviterName} has invited you to join the ${companyName} recruitment team on CONTUNITY.COM as a ${roleDisplayName}.`,
     '',
     'Your access will be based on your assigned role and the permissions granted by your company.',
   ];
@@ -233,7 +233,7 @@ export function renderRecruiterTeamInvitationEmail(params: RecruiterTeamInvitati
     `This invitation link expires in ${expiresInDays} days. If you weren't expecting this invitation, you can safely ignore this email.`,
     '',
     'Best regards,',
-    'The PATHWAY.ECO Team',
+    'The CONTUNITY.COM Team',
     '',
     'Discover. Learn. Grow. Get Hired.',
     'This is an automated email. Please do not reply directly to this message.'

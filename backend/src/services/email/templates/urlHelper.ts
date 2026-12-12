@@ -1,5 +1,5 @@
 /**
- * Production and Development Canonical URLs for all PATHWAY.ECO Portals
+ * Production and Development Canonical URLs for all CONTUNITY.COM Portals
  */
 export const PORTAL_URLS = {
   frontend: {

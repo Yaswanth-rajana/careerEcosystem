@@ -14,12 +14,12 @@ export function renderProfileCompletedEmail(params: ProfileCompletedEmailParams)
 } {
   const appUrl = resolveAppUrl(params.appUrl);
   const pathUrl = `${appUrl}/my-path`;
-  const subject = 'Your PATHWAY.ECO profile is ready 🎉';
+  const subject = 'Your CONTUNITY.COM profile is ready 🎉';
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
       <div style="margin-bottom: 24px;">
-        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
       </div>
 
       <div style="display: inline-block; background-color: #ecfdf5; color: #047857; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 16px; margin-bottom: 12px;">
@@ -29,7 +29,7 @@ export function renderProfileCompletedEmail(params: ProfileCompletedEmailParams)
       <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px; letter-spacing: -0.5px;">You're ready to take your next step, ${params.firstName}</h1>
 
       <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 20px;">
-        You've completed your PATHWAY.ECO profile. Based on the information you've shared${params.targetRole ? ` for <strong>${params.targetRole}</strong>` : ''}, you can now explore career paths, identify skill gaps, discover learning opportunities, connect with mentors, and find relevant opportunities.
+        You've completed your CONTUNITY.COM profile. Based on the information you've shared${params.targetRole ? ` for <strong>${params.targetRole}</strong>` : ''}, you can now explore career paths, identify skill gaps, discover learning opportunities, connect with mentors, and find relevant opportunities.
       </p>
 
       <div style="margin: 24px 0; padding: 20px; background-color: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
@@ -65,13 +65,13 @@ export function renderProfileCompletedEmail(params: ProfileCompletedEmailParams)
 
       <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 32px;">
         <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Warm regards,</p>
-        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Empowering careers. Connecting possibilities.</p>
       </div>
     </div>
   `;
 
-  const text = `You're ready to take your next step, ${params.firstName}\n\nYou've completed your PATHWAY.ECO profile. Based on the information you've shared${params.targetRole ? ` for ${params.targetRole}` : ''}, you can now explore career paths, identify skill gaps, discover learning opportunities, connect with mentors, and find relevant opportunities.\n\nExplore your personalized career path:\n${pathUrl}\n\nYour personalized roadmap is now live.\n\nWarm regards,\nPATHWAY.ECO Team\nEmpowering careers. Connecting possibilities.`;
+  const text = `You're ready to take your next step, ${params.firstName}\n\nYou've completed your CONTUNITY.COM profile. Based on the information you've shared${params.targetRole ? ` for ${params.targetRole}` : ''}, you can now explore career paths, identify skill gaps, discover learning opportunities, connect with mentors, and find relevant opportunities.\n\nExplore your personalized career path:\n${pathUrl}\n\nYour personalized roadmap is now live.\n\nWarm regards,\nCONTUNITY.COM Team\nEmpowering careers. Connecting possibilities.`;
 
   return { subject, html, text };
 }

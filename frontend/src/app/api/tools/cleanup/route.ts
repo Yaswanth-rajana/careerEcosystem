@@ -1,25 +1,14 @@
 import { NextResponse } from 'next/server';
 import { CleanupService } from '@backend/services/tools/cleanup-service';
+import { verifyCronAuthorization } from '@backend/auth/cronAuth';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: Request) {
+async function handleCleanup(request: Request) {
   try {
-    const cronSecret = process.env.CRON_SECRET;
-    if (!cronSecret || cronSecret.trim().length === 0) {
-      console.error('[ToolCleanupAPI] CRON_SECRET is not configured');
-      return NextResponse.json(
-        { success: false, error: 'Cleanup service configuration error' },
-        { status: 500 }
-      );
-    }
-
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized cleanup request' },
-        { status: 401 }
-      );
+    const auth = verifyCronAuthorization(request);
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const result = await CleanupService.runCleanupCycle();
@@ -38,4 +27,12 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function GET(request: Request) {
+  return handleCleanup(request);
+}
+
+export async function POST(request: Request) {
+  return handleCleanup(request);
 }

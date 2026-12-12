@@ -4,11 +4,16 @@ import { UserService } from '@backend/services/userService';
 import { db } from '@backend/db/client';
 import { MENTOR_COOKIE_NAME } from '../../../../../lib/serverAuth';
 import { AuditService } from '@backend/services/auditService';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
+import { ToolError } from '@backend/services/tools/errors';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const clientIp = RateLimitService.extractClientIp(request);
+    await RateLimitService.enforceLimit('auth:mentor:login:ip', clientIp, 15, 15 * 60 * 1000);
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -85,8 +90,8 @@ export async function POST(request: Request) {
       });
     }
 
-    // Elevate user role to MENTOR if not already
-    if (authUser.role !== 'MENTOR' && authUser.role !== 'ADMIN') {
+    // Elevate user role to MENTOR only when not already MENTOR, ADMIN, or SUPER_ADMIN
+    if (authUser.role !== 'MENTOR' && authUser.role !== 'ADMIN' && authUser.role !== 'SUPER_ADMIN') {
       await db.user.update({
         where: { id: authUser.id },
         data: { role: 'MENTOR' },
@@ -116,6 +121,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (err: any) {
+    if (err instanceof ToolError && err.code === 'RATE_LIMITED') {
+      return NextResponse.json({ error: err.message }, { status: 429 });
+    }
     return NextResponse.json({ error: err.message || 'Authentication failed' }, { status: 401 });
   }
 }

@@ -527,17 +527,28 @@ export class ProfileService {
       // Validate array
       const validatedSkills = (skills || []).map((s) => UserSkillSchema.parse(s));
 
-      // Resolve skills in database
+      // Resolve skills in database cleanly without case-variant duplicates (prevents P2002 on userSkill)
       const resolvedSkills: Array<{ skillId: string; level: string; source: string; verified: boolean }> = [];
+      const seenSkillNames = new Set<string>();
+      const seenSkillIds = new Set<string>();
       for (const item of validatedSkills) {
         const trimmed = item.name.trim();
         if (!trimmed) continue;
-        let skillEntity = await activeTx.skill.findUnique({ where: { name: trimmed } });
+        const lower = trimmed.toLowerCase();
+        if (seenSkillNames.has(lower)) continue;
+        seenSkillNames.add(lower);
+
+        let skillEntity = await activeTx.skill.findFirst({
+          where: { name: { equals: trimmed, mode: 'insensitive' } },
+        });
         if (!skillEntity) {
           skillEntity = await activeTx.skill.create({
             data: { name: trimmed, category: item.category || 'General' },
           });
         }
+        if (seenSkillIds.has(skillEntity.id)) continue;
+        seenSkillIds.add(skillEntity.id);
+
         resolvedSkills.push({
           skillId: skillEntity.id,
           level: item.level || 'INTERMEDIATE',

@@ -3,8 +3,10 @@ import { getAuthenticatedUser } from '@/lib/serverAuth';
 import { db } from '@backend/db/client';
 import { StorageFactory } from '@backend/services/tools/storage-provider';
 import { FileValidationService } from '@backend/services/tools/file-validation-service';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB limit
 
@@ -14,6 +16,8 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized session' }, { status: 401 });
     }
+
+    await RateLimitService.enforceLimit('resume:upload', user.id, 10, 15 * 60 * 1000);
 
     const formData = await request.formData();
     const file = (formData.get('file') || formData.get('resume')) as File | null;
@@ -25,48 +29,17 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json(
-        { success: false, error: 'File size exceeds the 10MB limit. Please upload a smaller file.' },
-        { status: 400 }
-      );
-    }
-
-    const extension = FileValidationService.getExtension(file.name);
-
-    if (extension === 'doc' || file.type === 'application/msword') {
-      return NextResponse.json(
-        { success: false, error: 'Legacy .doc format is not supported. Please upload a PDF, DOCX, or TXT file.' },
-        { status: 400 }
-      );
-    }
-
-    const allowedExtensions = ['pdf', 'docx', 'txt'];
-    const allowedMimeTypes = [
-      'application/pdf',
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'text/plain',
-    ];
-
-    if (!allowedExtensions.includes(extension) && !allowedMimeTypes.includes(file.type)) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid file format. Only PDF, DOCX, and TXT files are supported.' },
-        { status: 400 }
-      );
-    }
+    FileValidationService.validateResumeFileSize(file.size, MAX_FILE_SIZE);
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Enforce magic-byte signature validation against spoofed file extensions
-    try {
-      FileValidationService.validateFileSignature(buffer, extension);
-    } catch (valErr: any) {
-      return NextResponse.json(
-        { success: false, error: valErr.userMessage || valErr.message || 'File contents do not match the expected format.' },
-        { status: 400 }
-      );
-    }
+    const validated = FileValidationService.validateResumeUpload(
+      file.name,
+      file.type,
+      buffer,
+      MAX_FILE_SIZE
+    );
 
     // Ensure candidate profile exists
     let profile = await db.profile.findUnique({
@@ -82,25 +55,22 @@ export async function POST(request: Request) {
       });
     }
 
-    const cleanFilename = FileValidationService.sanitizeFilename(file.name);
-    const mimeType = file.type || (extension === 'pdf' ? 'application/pdf' : extension === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'text/plain');
-
     // Create DB Resume record
     const resume = await db.resume.create({
       data: {
         profileId: profile.id,
-        filename: cleanFilename,
-        fileType: mimeType,
+        filename: validated.sanitizedFilename,
+        fileType: validated.mimeType,
         fileSize: buffer.length,
         status: 'READY',
       },
     });
 
-    // Save to server storage provider
+    // Save to server storage provider (Cloudflare R2 in production, LocalStorageProvider in local dev)
     try {
       const storage = StorageFactory.getProvider();
-      const storageKey = `resumes/${resume.id}/${cleanFilename}`;
-      await storage.upload(storageKey, buffer, mimeType);
+      const storageKey = `resumes/${resume.id}/${validated.sanitizedFilename}`;
+      await storage.upload(storageKey, buffer, validated.mimeType);
     } catch (storageErr: any) {
       // Clean up failed db record
       await db.resume.delete({ where: { id: resume.id } }).catch(() => {});
@@ -128,8 +98,20 @@ export async function POST(request: Request) {
     });
   } catch (error: any) {
     console.error('[Resume Upload API] Error:', error);
+    if (error.code === 'RATE_LIMITED' || error.statusCode === 429) {
+      return NextResponse.json(
+        { success: false, error: error.message || 'Too many upload requests. Please try again later.' },
+        { status: 429 }
+      );
+    }
+    if (error.statusCode === 400) {
+      return NextResponse.json(
+        { success: false, error: error.message || 'Invalid resume file.' },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      { success: false, error: error.message || 'An error occurred while uploading your resume.' },
+      { success: false, error: 'An error occurred while uploading your resume.' },
       { status: 500 }
     );
   }

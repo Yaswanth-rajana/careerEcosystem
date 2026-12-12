@@ -86,7 +86,7 @@ export function renderJobApplicationConfirmationEmail(params: JobApplicationConf
           <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
             <tr>
               <td>
-                <span style="font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; text-decoration: none;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+                <span style="font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px; text-decoration: none;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
               </td>
             </tr>
           </table>
@@ -104,7 +104,7 @@ export function renderJobApplicationConfirmationEmail(params: JobApplicationConf
           </p>
 
           <p style="font-size: 14px; color: #334155; margin: 0 0 12px 0; line-height: 1.6;">
-            Thank you for applying through PATHWAY.ECO!
+            Thank you for applying through CONTUNITY.COM!
           </p>
 
           <p style="font-size: 14px; color: #334155; margin: 0 0 28px 0; line-height: 1.6;">
@@ -154,7 +154,7 @@ export function renderJobApplicationConfirmationEmail(params: JobApplicationConf
               The recruiting team may update your application status as the hiring process progresses.
             </p>
             <p style="font-size: 14px; color: #334155; margin: 0 0 24px 0; line-height: 1.6;">
-              You can track your application anytime from <strong style="color: #0f172a;">PATHWAY.ECO &rarr; Jobs &rarr; Applications</strong>.
+              You can track your application anytime from <strong style="color: #0f172a;">CONTUNITY.COM &rarr; Jobs &rarr; Applications</strong>.
             </p>
           </div>
 
@@ -184,7 +184,7 @@ export function renderJobApplicationConfirmationEmail(params: JobApplicationConf
 
           <div style="border-top: 1px solid #e2e8f0; padding-top: 24px; margin-top: 24px;">
             <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Best regards,</p>
-            <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">The PATHWAY.ECO Team</p>
+            <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">The CONTUNITY.COM Team</p>
             <p style="font-size: 12px; color: #64748b; margin: 0 0 16px 0;">Discover. Learn. Grow. Get Hired.</p>
             <p style="font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.4;">
               This is an automated confirmation email. Please do not reply directly to this message.
@@ -201,7 +201,7 @@ export function renderJobApplicationConfirmationEmail(params: JobApplicationConf
 
 Hi ${greetingName},
 
-Thank you for applying through PATHWAY.ECO!
+Thank you for applying through CONTUNITY.COM!
 
 Your application for ${params.jobTitle} at ${params.companyName} has been successfully submitted. We're glad you're taking the next step in your career.
 
@@ -217,7 +217,7 @@ WHAT HAPPENS NEXT?
 
 Your application is now available to the recruiting team at ${params.companyName} for review.
 The recruiting team may update your application status as the hiring process progresses.
-You can track your application anytime from PATHWAY.ECO → Jobs → Applications.
+You can track your application anytime from CONTUNITY.COM → Jobs → Applications.
 
 Primary CTA:
 View My Applications: ${applicationsPageUrl}
@@ -228,7 +228,7 @@ We wish you the best in your job search!
 
 Best regards,
 
-The PATHWAY.ECO Team
+The CONTUNITY.COM Team
 Discover. Learn. Grow. Get Hired.
 
 This is an automated confirmation email. Please do not reply directly to this message.`;

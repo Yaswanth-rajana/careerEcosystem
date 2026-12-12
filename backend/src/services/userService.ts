@@ -76,6 +76,10 @@ export class UserService {
       throw new Error('Invalid email address or password.');
     }
 
+    if (user.status !== 'ACTIVE') {
+      throw new Error('This account has been suspended or deactivated. Please contact support.');
+    }
+
     if (!user.passwordHash) {
       throw new Error('This account was created with Google. Please sign in using Google.');
     }
@@ -128,6 +132,9 @@ export class UserService {
     });
 
     if (user) {
+      if (user.status !== 'ACTIVE') {
+        throw new Error('This account has been suspended or deactivated. Please contact support.');
+      }
       const token = await this.createSession(user.id);
       return {
         user: {
@@ -148,6 +155,10 @@ export class UserService {
     });
 
     if (existingByEmail) {
+      if (existingByEmail.status !== 'ACTIVE') {
+        throw new Error('This account has been suspended or deactivated. Please contact support.');
+      }
+
       // Safe account linking:
       // If already linked to another Google ID, reject
       if (existingByEmail.googleId && existingByEmail.googleId !== data.googleId) {
@@ -276,6 +287,7 @@ export class UserService {
             email: true,
             name: true,
             role: true,
+            status: true,
             isOnboarded: true,
             avatarUrl: true,
           },
@@ -286,6 +298,11 @@ export class UserService {
     if (!session) return null;
 
     if (new Date() > session.expiresAt) {
+      await db.session.deleteMany({ where: { token } }).catch(() => {});
+      return null;
+    }
+
+    if (!session.user || session.user.status !== 'ACTIVE') {
       await db.session.deleteMany({ where: { token } }).catch(() => {});
       return null;
     }

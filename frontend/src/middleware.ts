@@ -34,6 +34,12 @@ export function middleware(request: NextRequest) {
 
   // 4. Authenticated user attempting to access auth routes (login / register / reset-password)
   if (isAuthRoute) {
+    if (request.nextUrl.searchParams.has('from')) {
+      // Stale or invalid session was rejected by protected route; clear bad cookie and render login page
+      const response = NextResponse.next();
+      response.cookies.delete(SESSION_COOKIE);
+      return response;
+    }
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 

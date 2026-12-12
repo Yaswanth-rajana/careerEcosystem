@@ -227,7 +227,7 @@ export class MentorDiscoveryService {
         avatar:
           m.avatar ||
           `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400`,
-        badgeLabel: 'PATHWAY.ECO Mentor',
+        badgeLabel: 'CONTUNITY.COM Mentor',
         role: m.headline || 'Industry Expert',
         domain: m.domain,
         company: m.company,
@@ -393,7 +393,7 @@ export class MentorDiscoveryService {
       avatar:
         mentor.avatar ||
         `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400`,
-      badgeLabel: isVerified ? 'Verified Mentor' : 'PATHWAY.ECO Mentor',
+      badgeLabel: isVerified ? 'Verified Mentor' : 'CONTUNITY.COM Mentor',
       isVerified,
       role: mentor.headline,
       headline: mentor.headline,

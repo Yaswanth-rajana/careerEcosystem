@@ -3,11 +3,15 @@ import { cookies } from 'next/headers';
 import { UserService } from '@backend/services/userService';
 import { verifyGoogleIdToken } from '@backend/auth/googleAuth';
 import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from '@backend/auth/security';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const clientIp = RateLimitService.extractClientIp(request);
+    await RateLimitService.enforceLimit('auth:google:ip', clientIp, 20, 15 * 60 * 1000);
+
     const body = await request.json();
     const { credential, linkPassword } = body;
 
@@ -65,6 +69,12 @@ export async function POST(request: Request) {
       redirectTo,
     });
   } catch (error: any) {
+    if (error.code === 'RATE_LIMITED' || error.statusCode === 429) {
+      return NextResponse.json(
+        { error: error.message || 'Too many sign-in attempts. Please try again later.' },
+        { status: 429 }
+      );
+    }
     console.error('[GoogleAuth] Unexpected server error:', error);
     return NextResponse.json(
       { error: 'An unexpected error occurred during Google sign-in. Please try again.' },

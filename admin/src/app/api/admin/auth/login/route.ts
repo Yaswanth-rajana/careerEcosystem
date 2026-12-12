@@ -4,11 +4,16 @@ import { UserService } from '@backend/services/userService';
 import { SESSION_COOKIE_NAME } from '@backend/auth/security';
 import { isAdminRole } from '@backend/types/rbac';
 import { AuditService } from '@backend/services/auditService';
+import { RateLimitService } from '@backend/services/tools/rate-limit-service';
+import { ToolError } from '@backend/services/tools/errors';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const clientIp = RateLimitService.extractClientIp(request);
+    await RateLimitService.enforceLimit('auth:admin:login:ip', clientIp, 10, 15 * 60 * 1000);
+
     const body = await request.json();
     const { email, password } = body;
 
@@ -30,7 +35,7 @@ export async function POST(request: Request) {
       // Invalidate the session immediately
       await UserService.logoutSession(token);
       return NextResponse.json(
-        { error: 'Access denied. You do not possess administrative permissions for PATHWAY.ECO.' },
+        { error: 'Access denied. You do not possess administrative permissions for CONTUNITY.COM.' },
         { status: 403 }
       );
     }
@@ -59,6 +64,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ user });
   } catch (err: any) {
+    if (err instanceof ToolError && err.code === 'RATE_LIMITED') {
+      return NextResponse.json({ error: err.message }, { status: 429 });
+    }
     return NextResponse.json({ error: err.message || 'Internal server error' }, { status: 500 });
   }
 }

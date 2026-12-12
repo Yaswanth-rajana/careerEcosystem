@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "DEPLOYMENT_ENV=staging next dev",
     "postinstall": "prisma generate --schema=../backend/prisma/schema.prisma || true",
     "build": "prisma generate --schema=../backend/prisma/schema.prisma && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:push": "node ../backend/scripts/guard-schema-sync.js && prisma db push",
+    "test:phase0": "NODE_ENV=test TEST_DATABASE_URL=mongodb://localhost:27017/test_isolated ./../node_modules/.bin/sucrase-node src/lib/careers/__tests__/phase0-production-safety.test.ts"
   },
   "prisma": {
     "schema": "../backend/prisma/schema.prisma"
@@ -30,6 +32,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^2.5.4",
+    "tesseract.js": "^7.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

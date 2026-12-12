@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3004",
+    "dev": "DEPLOYMENT_ENV=staging next dev -p 3004",
     "postinstall": "prisma generate --schema=../backend/prisma/schema.prisma || true",
     "build": "prisma generate --schema=../backend/prisma/schema.prisma && next build",
-    "start": "next start -p 3004",
-    "lint": "next lint"
+    "start": "next start -p ${PORT:-3004}",
+    "lint": "next lint",
+    "db:push": "node ../backend/scripts/guard-schema-sync.js && prisma db push"
   },
   "prisma": {
     "schema": "../backend/prisma/schema.prisma"

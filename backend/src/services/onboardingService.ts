@@ -14,6 +14,7 @@ import {
 import { EmailService } from './email/emailService';
 import { ProfileService } from './profileService';
 import { StorageFactory } from './tools/storage-provider';
+import { FileValidationService } from './tools/file-validation-service';
 import { retryOnWriteConflict } from '../utils/retry';
 
 export class OnboardingService {
@@ -184,7 +185,8 @@ export class OnboardingService {
     filename: string,
     mimeType: string
   ) {
-    const parsedData = await ResumeParserService.parseResume(fileBuffer, filename, mimeType);
+    const safeFilename = FileValidationService.sanitizeFilename(filename);
+    const parsedData = await ResumeParserService.parseResume(fileBuffer, safeFilename, mimeType);
 
     // Get or create profile
     let profile = await db.profile.findUnique({ where: { userId } });
@@ -195,7 +197,7 @@ export class OnboardingService {
     const resume = await db.resume.create({
       data: {
         profileId: profile.id,
-        filename,
+        filename: safeFilename,
         fileType: mimeType,
         fileSize: fileBuffer.length,
         status: 'PROCESSING',
@@ -204,7 +206,7 @@ export class OnboardingService {
     });
 
     const storage = StorageFactory.getProvider();
-    const storageKey = `resumes/${resume.id}/${filename}`;
+    const storageKey = `resumes/${resume.id}/${safeFilename}`;
 
     try {
       await storage.upload(storageKey, fileBuffer, mimeType);
@@ -278,6 +280,8 @@ export class OnboardingService {
       const prefData = stepPayload.preferences || stepPayload;
       Step7PreferencesSchema.parse(prefData);
       isStepComplete = true;
+    } else if (stepNumber === 8) {
+      isStepComplete = true;
     }
 
     // ATOMIC DATABASE TRANSACTION WITH RETRY ON WRITE CONFLICT
@@ -300,8 +304,19 @@ export class OnboardingService {
           await ProfileService.updateSkills(userId, stepPayload.skills, tx);
         }
 
-        if (stepNumber === 5 && Array.isArray(stepPayload.projects)) {
-          await ProfileService.syncProjects(userId, stepPayload.projects, tx);
+        if (stepNumber === 5) {
+          if (Array.isArray(stepPayload.projects)) {
+            await ProfileService.syncProjects(userId, stepPayload.projects, tx);
+          }
+          if (Array.isArray(stepPayload.certifications)) {
+            await ProfileService.syncCertifications(userId, stepPayload.certifications, tx);
+          }
+          if (Array.isArray(stepPayload.achievements)) {
+            await ProfileService.syncAchievements(userId, stepPayload.achievements, tx);
+          }
+          if (Array.isArray(stepPayload.professionalLinks)) {
+            await ProfileService.syncLinks(userId, stepPayload.professionalLinks, tx);
+          }
         }
 
         if (stepNumber === 6 && (stepPayload.careerDirection || stepPayload.targetRole)) {
@@ -332,7 +347,7 @@ export class OnboardingService {
           completedSteps = [...completedSteps, stepNumber].sort((a, b) => a - b);
         }
 
-        const nextStep = isStepComplete ? Math.min(stepNumber + 1, 7) : stepNumber;
+        const nextStep = isStepComplete ? Math.min(stepNumber + 1, 8) : stepNumber;
 
         await tx.onboardingProgress.upsert({
           where: { userId },
@@ -364,12 +379,12 @@ export class OnboardingService {
       success: true,
       step: stepNumber,
       completed: isStepComplete,
-      nextStep: isStepComplete ? Math.min(stepNumber + 1, 7) : stepNumber,
+      nextStep: isStepComplete ? Math.min(stepNumber + 1, 8) : stepNumber,
       profile: canonicalState.profile,
       progress: {
         currentStep: canonicalState.progress.currentStep,
         completedSteps: canonicalState.progress.completedSteps,
-        totalSteps: 7,
+        totalSteps: 8,
         status: canonicalState.progress.status,
         lastSavedAt: canonicalState.progress.lastSavedAt,
       },
@@ -402,8 +417,9 @@ export class OnboardingService {
       throw new Error('User account not found.');
     }
 
-    // 1. If payload is passed, validate and sync all data atomically first
-    if (payload && Object.keys(payload).length > 0) {
+    // 1. Pre-validate payload schemas before starting atomic transaction
+    const hasPayload = Boolean(payload && Object.keys(payload).length > 0);
+    if (hasPayload) {
       if (payload.aboutYou) {
         Step1AboutYouSchema.parse(payload.aboutYou);
       }
@@ -425,103 +441,115 @@ export class OnboardingService {
       if (payload.preferences) {
         Step7PreferencesSchema.parse(payload.preferences);
       }
-
-      await db.$transaction(async (tx) => {
-        if (payload.aboutYou) {
-          await ProfileService.updatePersonal(userId, payload.aboutYou, tx);
-        }
-        if (payload.education) {
-          await ProfileService.syncEducation(userId, payload.education, tx);
-        }
-        if (payload.experience) {
-          await ProfileService.syncExperience(userId, payload.experience, tx);
-        }
-        if (payload.skills) {
-          await ProfileService.updateSkills(userId, payload.skills, tx);
-        }
-        if (payload.projects) {
-          await ProfileService.syncProjects(userId, payload.projects, tx);
-        }
-        if (payload.careerDirection) {
-          await ProfileService.updateCareerDirection(userId, payload.careerDirection, tx);
-        }
-        if (payload.preferences) {
-          await ProfileService.updateJobPreferences(userId, payload.preferences, tx);
-        }
-        if (payload.certifications) {
-          await ProfileService.syncCertifications(userId, payload.certifications, tx);
-        }
-        if (payload.achievements) {
-          await ProfileService.syncAchievements(userId, payload.achievements, tx);
-        }
-        if (payload.professionalLinks) {
-          await ProfileService.syncLinks(userId, payload.professionalLinks, tx);
-        }
-      }, { timeout: 25000, maxWait: 15000 });
     }
 
-    // 2. Load canonical profile from database to verify all mandatory requirements
-    const canonical = await db.user.findUnique({
-      where: { id: userId },
-      include: {
-        profile: {
-          include: {
-            education: true,
-            experience: true,
-            userSkills: true,
-            careerGoal: true,
-            jobPreference: true,
-          },
-        },
-      },
-    });
-
-    const missingRequirements: string[] = [];
-
-    // Personal Overview (Step 1)
-    if (!canonical?.name || canonical.name.trim().length < 2) {
-      missingRequirements.push('Full name is required (at least 2 characters)');
-    }
-    if (!canonical?.profile?.phone || canonical.profile.phone.trim().length < 5) {
-      missingRequirements.push('Phone number is required (include country code)');
-    }
-    if (!canonical?.profile?.location || canonical.profile.location.trim().length < 2) {
-      missingRequirements.push('Current location is required');
-    }
-
-    // Skills (Step 4)
-    if (!canonical?.profile?.userSkills || canonical.profile.userSkills.length < 1) {
-      missingRequirements.push('Please add at least one skill to your candidate profile');
-    }
-
-    // Career Direction (Step 6)
-    if (!canonical?.profile?.careerGoal?.targetRole || canonical.profile.careerGoal.targetRole.trim().length < 2) {
-      missingRequirements.push('Target job role or career goal is required');
-    }
-
-    // Background: Education or Experience
-    const cType = canonical?.profile?.candidateType || 'STUDENT';
-    const isStudent = cType === 'STUDENT' || cType === 'GRADUATE';
-    const eduCount = canonical?.profile?.education?.length || 0;
-    const expCount = canonical?.profile?.experience?.length || 0;
-
-    if (isStudent && eduCount < 1) {
-      missingRequirements.push('Students and recent graduates must provide at least one education entry');
-    }
-    if (!isStudent && eduCount < 1 && expCount < 1 && !payload?.hasNoExperience) {
-      missingRequirements.push('Please provide at least one education entry or professional work experience entry');
-    }
-
-    if (missingRequirements.length > 0) {
-      const err: any = new Error(`Cannot complete onboarding. Missing required fields: ${missingRequirements.join('; ')}`);
-      err.missingRequirements = missingRequirements;
-      throw err;
-    }
-
-    // 3. ATOMIC TRANSACTION: Mark onboarding complete in both User and OnboardingProgress
+    // 2. SINGLE ATOMIC TRANSACTION: sync payload (if provided), verify mandatory fields, and mark complete.
+    // If validation fails, all partial mutations roll back atomically.
     const now = new Date();
+    let canonicalResult: { email?: string | null; name: string; targetRole?: string | null } = {
+      email: user.email,
+      name: user.name,
+      targetRole: user.profile?.careerGoal?.targetRole || null,
+    };
+
     await retryOnWriteConflict(async () => {
       await db.$transaction(async (tx) => {
+        if (hasPayload) {
+          if (payload.aboutYou) {
+            await ProfileService.updatePersonal(userId, payload.aboutYou, tx);
+          }
+          if (payload.education) {
+            await ProfileService.syncEducation(userId, payload.education, tx);
+          }
+          if (payload.experience) {
+            await ProfileService.syncExperience(userId, payload.experience, tx);
+          }
+          if (payload.skills) {
+            await ProfileService.updateSkills(userId, payload.skills, tx);
+          }
+          if (payload.projects) {
+            await ProfileService.syncProjects(userId, payload.projects, tx);
+          }
+          if (payload.careerDirection) {
+            await ProfileService.updateCareerDirection(userId, payload.careerDirection, tx);
+          }
+          if (payload.preferences) {
+            await ProfileService.updateJobPreferences(userId, payload.preferences, tx);
+          }
+          if (payload.certifications) {
+            await ProfileService.syncCertifications(userId, payload.certifications, tx);
+          }
+          if (payload.achievements) {
+            await ProfileService.syncAchievements(userId, payload.achievements, tx);
+          }
+          if (payload.professionalLinks) {
+            await ProfileService.syncLinks(userId, payload.professionalLinks, tx);
+          }
+        }
+
+        const canonical = await tx.user.findUnique({
+          where: { id: userId },
+          include: {
+            profile: {
+              include: {
+                education: true,
+                experience: true,
+                userSkills: true,
+                careerGoal: true,
+                jobPreference: true,
+              },
+            },
+          },
+        });
+
+        const missingRequirements: string[] = [];
+
+        // Personal Overview (Step 1)
+        if (!canonical?.name || canonical.name.trim().length < 2) {
+          missingRequirements.push('Full name is required (at least 2 characters)');
+        }
+        if (!canonical?.profile?.phone || canonical.profile.phone.trim().length < 5) {
+          missingRequirements.push('Phone number is required (include country code)');
+        }
+        if (!canonical?.profile?.location || canonical.profile.location.trim().length < 2) {
+          missingRequirements.push('Current location is required');
+        }
+
+        // Skills (Step 4)
+        if (!canonical?.profile?.userSkills || canonical.profile.userSkills.length < 1) {
+          missingRequirements.push('Please add at least one skill to your candidate profile');
+        }
+
+        // Career Direction (Step 6)
+        if (!canonical?.profile?.careerGoal?.targetRole || canonical.profile.careerGoal.targetRole.trim().length < 2) {
+          missingRequirements.push('Target job role or career goal is required');
+        }
+
+        // Background: Education or Experience
+        const cType = canonical?.profile?.candidateType || 'STUDENT';
+        const isStudent = cType === 'STUDENT' || cType === 'GRADUATE';
+        const eduCount = canonical?.profile?.education?.length || 0;
+        const expCount = canonical?.profile?.experience?.length || 0;
+
+        if (isStudent && eduCount < 1) {
+          missingRequirements.push('Students and recent graduates must provide at least one education entry');
+        }
+        if (!isStudent && eduCount < 1 && expCount < 1) {
+          missingRequirements.push('Please provide at least one education entry or professional work experience entry');
+        }
+
+        if (missingRequirements.length > 0) {
+          const err: any = new Error(`Cannot complete onboarding. Missing required fields: ${missingRequirements.join('; ')}`);
+          err.missingRequirements = missingRequirements;
+          throw err;
+        }
+
+        canonicalResult = {
+          email: canonical?.email,
+          name: canonical?.name || user.name,
+          targetRole: canonical?.profile?.careerGoal?.targetRole || null,
+        };
+
         await tx.user.update({
           where: { id: userId },
           data: {
@@ -553,13 +581,13 @@ export class OnboardingService {
       }, { timeout: 25000, maxWait: 15000 });
     });
 
-    // 4. Dispatch celebratory profile completion email (idempotent, non-blocking)
-    if (canonical?.email) {
+    // 3. Dispatch celebratory profile completion email (idempotent, non-blocking)
+    if (canonicalResult.email) {
       await EmailService.sendProfileCompletedEmail({
         userId,
-        name: canonical.name,
-        email: canonical.email,
-        targetRole: canonical.profile?.careerGoal?.targetRole || null,
+        name: canonicalResult.name,
+        email: canonicalResult.email,
+        targetRole: canonicalResult.targetRole || null,
       }).catch((err) => {
         console.error('[OnboardingService] Failed to dispatch completion email:', err);
       });

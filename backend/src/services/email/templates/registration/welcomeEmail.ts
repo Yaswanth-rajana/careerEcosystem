@@ -13,22 +13,22 @@ export function renderWelcomeEmail(params: WelcomeEmailParams): {
 } {
   const appUrl = resolveAppUrl(params.appUrl);
   const onboardingUrl = `${appUrl}/onboarding`;
-  const subject = "Welcome to PATHWAY.ECO — Let's shape your career journey";
+  const subject = "Welcome to CONTUNITY.COM — Let's shape your career journey";
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
       <div style="margin-bottom: 24px;">
-        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
       </div>
 
-      <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px; letter-spacing: -0.5px;">Welcome to PATHWAY.ECO, ${params.firstName}!</h1>
+      <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px; letter-spacing: -0.5px;">Welcome to CONTUNITY.COM, ${params.firstName}!</h1>
 
       <p style="font-size: 15px; color: #334155; margin-top: 0; margin-bottom: 16px;">
         We're excited to have you here.
       </p>
 
       <p style="font-size: 14px; color: #334155; margin-top: 0; margin-bottom: 24px; line-height: 1.6;">
-        PATHWAY.ECO helps you turn where you are today into a clearer path forward &mdash; with personalized career paths, learning, mentorship, preparation, and opportunities.
+        CONTUNITY.COM helps you turn where you are today into a clearer path forward &mdash; with personalized career paths, learning, mentorship, preparation, and opportunities.
       </p>
 
       <div style="margin: 24px 0; padding: 22px; background-color: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;">
@@ -64,13 +64,13 @@ export function renderWelcomeEmail(params: WelcomeEmailParams): {
 
       <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 32px;">
         <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Warm regards,</p>
-        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Empowering careers. Connecting possibilities.</p>
       </div>
     </div>
   `;
 
-  const text = `Welcome to PATHWAY.ECO, ${params.firstName}!\n\nWe're excited to have you here.\n\nPATHWAY.ECO helps you turn where you are today into a clearer path forward — with personalized career paths, learning, mentorship, preparation, and opportunities.\n\nYour journey starts with your profile:\n1. Build your profile — Tell us about your education, experience, skills, and goals.\n2. Discover your direction — Explore career paths, skill gaps, learning recommendations, and opportunities aligned with your profile.\n3. Build toward your goals — Connect with mentors, prepare for opportunities, and keep progressing through your career journey.\n\nComplete your profile:\n${onboardingUrl}\n\n(It takes about 3 minutes, and your progress is automatically saved.)\n\nWarm regards,\nPATHWAY.ECO Team\nEmpowering careers. Connecting possibilities.`;
+  const text = `Welcome to CONTUNITY.COM, ${params.firstName}!\n\nWe're excited to have you here.\n\nCONTUNITY.COM helps you turn where you are today into a clearer path forward — with personalized career paths, learning, mentorship, preparation, and opportunities.\n\nYour journey starts with your profile:\n1. Build your profile — Tell us about your education, experience, skills, and goals.\n2. Discover your direction — Explore career paths, skill gaps, learning recommendations, and opportunities aligned with your profile.\n3. Build toward your goals — Connect with mentors, prepare for opportunities, and keep progressing through your career journey.\n\nComplete your profile:\n${onboardingUrl}\n\n(It takes about 3 minutes, and your progress is automatically saved.)\n\nWarm regards,\nCONTUNITY.COM Team\nEmpowering careers. Connecting possibilities.`;
 
   return { subject, html, text };
 }

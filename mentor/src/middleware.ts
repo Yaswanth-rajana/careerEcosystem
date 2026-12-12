@@ -11,13 +11,10 @@ const PROTECTED_ROUTES = [
 ];
 
 export const MENTOR_COOKIE_NAME = 'career_mentor_session';
-export const CANDIDATE_COOKIE_NAME = 'career_session';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token =
-    request.cookies.get(MENTOR_COOKIE_NAME)?.value ||
-    request.cookies.get(CANDIDATE_COOKIE_NAME)?.value;
+  const token = request.cookies.get(MENTOR_COOKIE_NAME)?.value;
 
   // Root redirect
   if (pathname === '/') {

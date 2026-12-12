@@ -4,6 +4,7 @@ import { db } from '@backend/db/client';
 import { hashPassword } from '@backend/auth/security';
 import { UserService } from '@backend/services/userService';
 import { AuditService } from '@backend/services/auditService';
+import { ToolError } from '@backend/services/tools/errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,6 +70,9 @@ export async function POST(request: Request) {
       message: 'Password changed successfully.',
     });
   } catch (err: any) {
+    if (err instanceof ToolError && err.code === 'RATE_LIMITED') {
+      return NextResponse.json({ error: err.message }, { status: 429 });
+    }
     const status = err.statusCode || 400;
     return NextResponse.json(
       { error: err.message || 'Failed to change password.' },

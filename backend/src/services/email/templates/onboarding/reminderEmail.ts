@@ -53,17 +53,17 @@ export function renderDynamicReminderEmail(params: DynamicReminderEmailParams): 
   let ctaLabel = 'Continue Your Onboarding \u2192';
 
   if (params.reminderNumber === 1) {
-    subject = 'You started your PATHWAY.ECO journey — pick up where you left off';
+    subject = 'You started your CONTUNITY.COM journey — pick up where you left off';
     heading = progressTone;
-    bodyParagraph = `You started building your PATHWAY.ECO profile but haven't finished yet. You're currently on <strong>Step ${params.currentStepNumber}: ${params.currentStepName}</strong>.`;
+    bodyParagraph = `You started building your CONTUNITY.COM profile but haven't finished yet. You're currently on <strong>Step ${params.currentStepNumber}: ${params.currentStepName}</strong>.`;
     ctaLabel = 'Resume Your Onboarding \u2192';
   } else if (params.reminderNumber === 2) {
-    subject = "You're making progress on PATHWAY.ECO";
+    subject = "You're making progress on CONTUNITY.COM";
     heading = `You're already ${completedCount} of ${totalSteps} steps in`;
     bodyParagraph = 'Your progress is saved. Continue where you left off and complete your profile to unlock personalized career recommendations.';
     ctaLabel = 'Continue Your Journey \u2192';
   } else {
-    subject = 'Your PATHWAY.ECO profile is waiting for you';
+    subject = 'Your CONTUNITY.COM profile is waiting for you';
     heading = `You're almost there, ${params.firstName}`;
     bodyParagraph = "We've saved everything you've completed so far. Pick up where you left off without entering your information again.";
     ctaLabel = 'Complete My Profile \u2192';
@@ -89,7 +89,7 @@ export function renderDynamicReminderEmail(params: DynamicReminderEmailParams): 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 32px 24px; color: #1e293b; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; line-height: 1.6;">
       <div style="margin-bottom: 24px;">
-        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">PATHWAY<span style="color: #2563eb;">.ECO</span></span>
+        <span style="font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">CONTUNITY<span style="color: #2563eb;">.COM</span></span>
       </div>
 
       <h1 style="font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 12px; letter-spacing: -0.5px;">${heading}</h1>
@@ -127,13 +127,13 @@ export function renderDynamicReminderEmail(params: DynamicReminderEmailParams): 
 
       <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; margin-top: 32px;">
         <p style="font-size: 14px; color: #1e293b; margin: 0 0 4px 0; font-weight: 600;">Warm regards,</p>
-        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">PATHWAY.ECO Team</p>
+        <p style="font-size: 14px; color: #0f172a; margin: 0 0 2px 0; font-weight: 700;">CONTUNITY.COM Team</p>
         <p style="font-size: 12px; color: #64748b; margin: 0;">Empowering careers. Connecting possibilities.</p>
       </div>
     </div>
   `;
 
-  const text = `${heading}\n\n${bodyParagraph.replace(/<[^>]+>/g, '')}\n\nProgress: ${completedCount} of ${totalSteps} steps completed (${percentage}%).\nCurrent Step: Step ${params.currentStepNumber}: ${params.currentStepName}\n${stepDescription}\n${params.completedStepNames.length > 0 ? `\nCompleted Steps:\n- ${params.completedStepNames.join('\n- ')}\n` : ''}\nContinue your onboarding here:\n${resumeUrl}\n\nYour progress is saved, so you can continue exactly where you left off.\n\nWarm regards,\nPATHWAY.ECO Team\nEmpowering careers. Connecting possibilities.`;
+  const text = `${heading}\n\n${bodyParagraph.replace(/<[^>]+>/g, '')}\n\nProgress: ${completedCount} of ${totalSteps} steps completed (${percentage}%).\nCurrent Step: Step ${params.currentStepNumber}: ${params.currentStepName}\n${stepDescription}\n${params.completedStepNames.length > 0 ? `\nCompleted Steps:\n- ${params.completedStepNames.join('\n- ')}\n` : ''}\nContinue your onboarding here:\n${resumeUrl}\n\nYour progress is saved, so you can continue exactly where you left off.\n\nWarm regards,\nCONTUNITY.COM Team\nEmpowering careers. Connecting possibilities.`;
 
   return { subject, html, text };
 }

@@ -81,6 +81,41 @@ export async function resetPasswordRequest(email: string): Promise<{ success: bo
   }
 }
 
+export async function verifyResetPasswordToken(token: string): Promise<{ valid: boolean; email?: string; error?: string }> {
+  try {
+    const res = await fetch(`/api/auth/reset-password/confirm?token=${encodeURIComponent(token)}`, {
+      cache: 'no-store',
+    });
+    const result = await res.json();
+    if (!res.ok || !result.valid) {
+      return { valid: false, error: result.error || 'Invalid or expired reset link.' };
+    }
+    return { valid: true, email: result.email };
+  } catch (err: any) {
+    return { valid: false, error: err.message || 'Unable to verify reset link.' };
+  }
+}
+
+export async function confirmPasswordReset(
+  token: string,
+  newPassword: string
+): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const res = await fetch('/api/auth/reset-password/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, newPassword }),
+    });
+    const result = await res.json();
+    if (!res.ok) {
+      return { success: false, error: result.error || 'Failed to reset password.' };
+    }
+    return { success: true, message: result.message };
+  } catch (err: any) {
+    return { success: false, error: err.message || 'An unexpected error occurred.' };
+  }
+}
+
 export async function logoutUser(): Promise<boolean> {
   try {
     const res = await fetch('/api/auth/logout', { method: 'POST' });

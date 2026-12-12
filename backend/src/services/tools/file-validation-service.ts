@@ -1,4 +1,5 @@
 import {
+  EXTENSION_MIME_MAP,
   MAX_UPLOAD_SIZE_BYTES,
   SUPPORTED_CONVERSIONS,
   SUPPORTED_INPUT_EXTENSIONS,
@@ -209,7 +210,7 @@ export class FileValidationService {
 
     // TXT check: ensure no raw binary control characters or null bytes in header
     if (ext === 'txt') {
-      const sample = buffer.slice(0, Math.min(buffer.length, 1024));
+      const sample = buffer.subarray(0, Math.min(buffer.length, 1024));
       for (let i = 0; i < sample.length; i++) {
         const byte = sample[i];
         if (byte === 0) {
@@ -218,6 +219,67 @@ export class FileValidationService {
       }
       return;
     }
+
+    // Fail closed for any unrecognized extension
+    throw new ToolError('INVALID_FILE_TYPE', `Unsupported file extension ".${ext || 'unknown'}".`);
+  }
+
+  /**
+   * Authoritative resume upload validator shared across onboarding and resume vault endpoints.
+   * Requires both a supported extension (pdf, docx, txt), matching MIME (if provided),
+   * bounded file size, and magic-byte signature verification.
+   */
+  public static validateResumeUpload(
+    filename: string,
+    clientMimeType: string | undefined,
+    buffer: Buffer,
+    maxSizeBytes: number = 10 * 1024 * 1024
+  ): ValidatedFileInfo {
+    const sanitizedFilename = this.sanitizeFilename(filename);
+    const extension = this.getExtension(sanitizedFilename);
+    const normalizedMime = (clientMimeType || '').split(';')[0].trim().toLowerCase();
+
+    if (extension === 'doc' || normalizedMime === 'application/msword') {
+      throw new ToolError(
+        'INVALID_FILE_TYPE',
+        'Legacy .doc format is not supported. Please upload a PDF, DOCX, or TXT file.'
+      );
+    }
+
+    const allowedExtensions = ['pdf', 'docx', 'txt'];
+    if (!extension || !allowedExtensions.includes(extension)) {
+      throw new ToolError(
+        'INVALID_FILE_TYPE',
+        'Invalid file format. Only PDF, DOCX, and TXT files are allowed.'
+      );
+    }
+
+    const expectedMimes = EXTENSION_MIME_MAP[extension] || [];
+    if (normalizedMime && !expectedMimes.includes(normalizedMime)) {
+      throw new ToolError(
+        'INVALID_FILE_TYPE',
+        `File MIME type "${normalizedMime}" does not match .${extension} extension.`
+      );
+    }
+
+    this.validateResumeFileSize(buffer.length, maxSizeBytes);
+    this.validateFileSignature(buffer, extension);
+
+    const resolvedMime =
+      normalizedMime ||
+      (extension === 'pdf'
+        ? 'application/pdf'
+        : extension === 'docx'
+        ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        : 'text/plain');
+
+    return {
+      originalFilename: filename || sanitizedFilename,
+      sanitizedFilename,
+      extension,
+      mimeType: resolvedMime,
+      sizeBytes: buffer.length,
+    };
   }
 
   /**
