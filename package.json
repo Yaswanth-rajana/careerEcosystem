@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "dev": "DEPLOYMENT_ENV=staging npm --prefix frontend run dev",
+    "start": "npm --prefix frontend run start",
     "dev:admin": "DEPLOYMENT_ENV=staging npm --prefix admin run dev",
     "dev:mentor": "DEPLOYMENT_ENV=staging npm --prefix mentor run dev",
     "dev:recruiter": "DEPLOYMENT_ENV=staging npm --prefix recruiter run dev",
