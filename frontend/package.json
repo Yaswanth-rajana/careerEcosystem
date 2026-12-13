@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "DEPLOYMENT_ENV=staging next dev",
-    "postinstall": "prisma generate --schema=../backend/prisma/schema.prisma || true",
+    "postinstall": "prisma generate --schema=../backend/prisma/schema.prisma",
     "build": "prisma generate --schema=../backend/prisma/schema.prisma && next build && mkdir -p .next/standalone/frontend/.next && cp -r public .next/standalone/frontend/ && cp -r .next/static .next/standalone/frontend/.next/",
     "start": "next start",
     "lint": "next lint",
