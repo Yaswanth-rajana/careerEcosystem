@@ -28,9 +28,11 @@ const SECURITY_HEADERS = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   reactStrictMode: true,
   experimental: {
     externalDir: true,
+    outputFileTracingRoot: path.join(__dirname, '../'),
     serverComponentsExternalPackages: ['pdf-parse', 'mammoth', 'tesseract.js'],
   },
   images: {
