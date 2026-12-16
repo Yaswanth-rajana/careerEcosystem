@@ -169,6 +169,7 @@ function JobsContent() {
           sort,
           page,
           limit: 20,
+          personalized: Boolean(user),
         },
         controller.signal
       );
@@ -182,7 +183,7 @@ function JobsContent() {
     } finally {
       setIsSearching(false);
     }
-  }, [q, location, filters, sort, page]);
+  }, [q, location, filters, sort, page, user]);
 
   // Load recommended jobs
   const loadRecommended = useCallback(async () => {

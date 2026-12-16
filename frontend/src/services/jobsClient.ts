@@ -11,7 +11,7 @@ export class JobsApiClient {
    * Search and filter jobs with AbortSignal support
    */
   static async searchJobs(
-    params: JobSearchParams,
+    params: JobSearchParams & { personalized?: boolean },
     signal?: AbortSignal
   ): Promise<PaginatedResult<JobCardDTO>> {
     const searchParams = new URLSearchParams();
@@ -64,6 +64,10 @@ export class JobsApiClient {
 
     if (params.isRemoteIndia !== undefined) {
       searchParams.set('isRemoteIndia', String(params.isRemoteIndia));
+    }
+
+    if (params.personalized) {
+      searchParams.set('personalized', '1');
     }
 
     const res = await fetch(`/api/jobs?${searchParams.toString()}`, {
