@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/jobs/cron/sync",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 2 * * *"
     },
     {
       "path": "/api/jobs/cron/expire",
@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/tools/cleanup",
-      "schedule": "*/30 * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
